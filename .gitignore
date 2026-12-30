@@ -5,6 +5,7 @@ CLAUDE.md
 titres*.json
 preparer.py
 listes.py
+paroles.py
 essayer.py
 *.bat
 pochettes/

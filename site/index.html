@@ -51,6 +51,7 @@
   <symbol id="i-accueil-plein" viewBox="0 0 256 256" fill="currentColor"><path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/></symbol>
   <symbol id="i-biblio" viewBox="0 0 256 256" fill="currentColor"><path d="M235.57,193.73,202.38,35.93a20,20,0,0,0-23.76-15.48L131.81,30.51a19.82,19.82,0,0,0-11,6.65A20,20,0,0,0,104,28H56A20,20,0,0,0,36,48V208a20,20,0,0,0,20,20h48a20,20,0,0,0,20-20V90.25l25.62,121.82A20,20,0,0,0,169.15,228a20.27,20.27,0,0,0,4.23-.45l46.81-10.06A20.1,20.1,0,0,0,235.57,193.73ZM148.19,88.65l39-8.38,2.53,12-39,8.38Zm7.46,35.5,39-8.38,9.16,43.58-39,8.38Zm24.06-79.39,2.53,12-39,8.38-2.53-12ZM60,88h40v80H60Zm40-36V64H60V52ZM60,204V192h40v12Zm112.29-.76-2.53-12,39-8.38,2.53,12Z"/></symbol>
   <symbol id="i-biblio-plein" viewBox="0 0 256 256" fill="currentColor"><path d="M231.65,194.55,198.46,36.75a16,16,0,0,0-19-12.39L132.65,34.42a16.08,16.08,0,0,0-12.3,19l33.19,157.8A16,16,0,0,0,169.16,224a16.25,16.25,0,0,0,3.38-.36l46.81-10.06A16.09,16.09,0,0,0,231.65,194.55ZM136,50.15c0-.06,0-.09,0-.09l46.8-10,3.33,15.87L139.33,66Zm10,47.38-3.35-15.9,46.82-10.06,3.34,15.9Zm70,100.41-46.8,10-3.33-15.87L212.67,182,216,197.85C216,197.91,216,197.94,216,197.94ZM104,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V48A16,16,0,0,0,104,32ZM56,48h48V64H56Zm48,160H56V192h48v16Z"/></symbol>
+  <symbol id="i-micro" viewBox="0 0 256 256" fill="currentColor"><path d="M168,12A75.9,75.9,0,0,0,92.49,96.33L23.91,189.85a19.89,19.89,0,0,0,2,26l14.29,14.29a19.89,19.89,0,0,0,26,2l93.52-68.58A76,76,0,1,0,168,12Zm52,76a51.66,51.66,0,0,1-7.75,27.27L140.74,43.75A52,52,0,0,1,220,88ZM54.72,210.71l-9.43-9.43,56.19-76.63a76.46,76.46,0,0,0,29.87,29.87ZM116,88a51.63,51.63,0,0,1,7.75-27.27l71.51,71.51A52,52,0,0,1,116,88Z"/></symbol>
   <symbol id="i-file" viewBox="0 0 256 256" fill="currentColor"><path d="M28,64A12,12,0,0,1,40,52H216a12,12,0,0,1,0,24H40A12,12,0,0,1,28,64Zm104,52H40a12,12,0,0,0,0,24h92a12,12,0,0,0,0-24Zm0,64H40a12,12,0,0,0,0,24h92a12,12,0,0,0,0-24Zm120-20a12,12,0,0,1-5.64,10.18l-64,40A12,12,0,0,1,164,200V120a12,12,0,0,1,18.36-10.18l64,40A12,12,0,0,1,252,160Zm-34.64,0L188,141.65v36.7Z"/></symbol>
   <symbol id="i-file-plus" viewBox="0 0 256 256" fill="currentColor"><path d="M28,64A12,12,0,0,1,40,52H216a12,12,0,0,1,0,24H40A12,12,0,0,1,28,64Zm12,76H156a12,12,0,0,0,0-24H40a12,12,0,0,0,0,24Zm68,40H40a12,12,0,0,0,0,24h68a12,12,0,0,0,0-24Zm143.49-52.55a12,12,0,0,1-14.94,8L212,128.13V192a36,36,0,1,1-24-33.94V112a12,12,0,0,1,15.45-11.49l40,12A12,12,0,0,1,251.49,127.45ZM188,192a12,12,0,1,0-12,12A12,12,0,0,0,188,192Z"/></symbol>
   <symbol id="i-plus" viewBox="0 0 256 256" fill="currentColor"><path d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z"/></symbol>
@@ -141,6 +142,7 @@
     </div>
     <div class="barre-droite">
       <button type="button" class="rond" id="voir-encours" aria-label="En cours de lecture" aria-pressed="false"><svg aria-hidden="true"><use href="#i-panneau"/></svg></button>
+      <button type="button" class="rond" id="voir-paroles" aria-label="Paroles" disabled aria-pressed="false" data-touche="P"><svg aria-hidden="true"><use href="#i-micro"/></svg></button>
       <button type="button" class="rond" id="voir-file" aria-label="File d’attente" aria-pressed="false" data-touche="Q"><svg aria-hidden="true"><use href="#i-file"/></svg></button>
       <div class="volume" id="bloc-volume"><button type="button" class="rond" id="muet" aria-label="Couper le son" aria-pressed="false" data-touche="M"><svg aria-hidden="true"><use href="#i-son"/></svg></button><div class="reglette"><i></i><b></b><input type="range" id="volume" min="0" max="100" value="80" aria-label="Volume"></div></div>
       <button type="button" class="rond" id="voir-plein" aria-label="Plein écran" data-touche="F"><svg aria-hidden="true"><use href="#i-ecran"/></svg></button>
@@ -168,12 +170,12 @@
     <p><small id="plein-type"></small><span id="plein-contexte"></span></p>
     <button type="button" class="rond" id="plein-menu" aria-label="Options"><svg aria-hidden="true"><use href="#i-points"/></svg></button>
   </div>
-  <div class="plein-scene" id="plein-scene"><div class="plein-piste" id="plein-piste"></div></div>
+  <div class="plein-centre"><div class="plein-scene" id="plein-scene"><div class="plein-piste" id="plein-piste"></div></div><div class="plein-paroles" id="plein-texte"></div></div>
   <div class="plein-bas" id="plein-bas">
     <div class="plein-titres"><div><h2 class="ligne-texte" id="plein-titre"></h2><a class="ligne-texte par" id="plein-infos" href="#/artiste"></a></div><button type="button" class="rond coeur" id="plein-coeur" data-aimer="-1" aria-pressed="false" aria-label="Ajouter aux titres aimés"><svg aria-hidden="true"><use href="#i-ajoute"/></svg><svg class="rempli" aria-hidden="true"><use href="#i-ajoute-plein"/></svg></button></div>
     <div class="avance"><time id="plein-ecoule">0:00</time><div id="plein-onde"></div><time id="plein-total">0:00</time></div>
     <div class="plein-rang">
-      <button type="button" class="rond" id="plein-3d" aria-label="Scène 3D" aria-pressed="false"><svg aria-hidden="true"><use href="#i-cube"/></svg></button>
+      <div class="plein-debut"><button type="button" class="rond" id="plein-3d" aria-label="Scène 3D" aria-pressed="false"><svg aria-hidden="true"><use href="#i-cube"/></svg></button><button type="button" class="rond" id="plein-paroles" aria-label="Paroles" disabled aria-pressed="false" data-touche="P"><svg aria-hidden="true"><use href="#i-micro"/></svg></button></div>
       <div class="commandes">
         <button type="button" class="rond mode" data-mode="alea" aria-label="Lecture aléatoire" aria-pressed="false" data-touche="S"><svg aria-hidden="true"><use href="#i-alea"/></svg></button>
         <button type="button" class="rond passe" data-va="-1" aria-label="Précédent" data-touche="Ctrl ←"><svg aria-hidden="true"><use href="#i-precedent"/></svg></button>

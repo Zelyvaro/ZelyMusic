@@ -3,6 +3,7 @@ import { el, icone, combien, dureeLongue, minutes, mobile, memoire, melange } fr
 import { titres, parId, genres, selections, playlists, liste, genre, TOUS, ARTISTE, ecoutes, listesRecentes, chercher, creerPlaylist, ajouterA, image } from './donnees.js';
 import { etat, basculerListe, jouerDans, changerAlea, lancer } from './lecteur.js';
 import { flip } from './mouvement.js';
+import { creerParoles } from './paroles.js';
 import { pochette, carte, rayon, piste, tableau, boutonJouer, boutonCoeur, menuDe, ouvrirMenu, renommer, partager, cleVoyage, lien, nom, eq, peindre, peindreCoeurs, barreOnde, compact, choisirAffichage } from './composants.js';
 
 const VIOLET = '#3d2a86';
@@ -267,9 +268,16 @@ function bibliotheque() {
   return { titre: 'Bibliothèque', nom: 'Bibliothèque', teinte: '#121212', classe: 'bibliotheque', noeuds: [el('div.biblio-haut', {}, pageTitreTel('Bibliothèque'), el('button.rond', { 'aria-label': 'Créer une playlist', onclick: nouvellePlaylist }, icone('plus'))), b.puces, b.outils, b.liste, pied()], rafraichir: () => b.remplir(true) };
 }
 
+/* ───────── Paroles du titre en cours ───────── */
+function pageParoles() {
+  const cadre = el('div.paroles-cadre');
+  let v;
+  return { titre: 'Paroles', nom: 'Paroles', teinte: '#121212', classe: 'paroles', noeuds: [cadre], pret() { v = creerParoles(cadre); }, fin() { v.fermer(); } };
+}
+
 export function construire(chemin) {
   const [, page, ...reste] = chemin.split('/');
   const arg = decodeURIComponent(reste.join('/'));
-  return (page === 'recherche' ? recherche(arg) : page === 'liste' ? pageListe(arg) : page === 'titre' ? pageTitre(arg) : page === 'artiste' ? artiste() : page === 'bibliotheque' ? bibliotheque() : null) || accueil();
+  return (page === 'recherche' ? recherche(arg) : page === 'liste' ? pageListe(arg) : page === 'titre' ? pageTitre(arg) : page === 'paroles' ? pageParoles() : page === 'artiste' ? artiste() : page === 'bibliotheque' ? bibliotheque() : null) || accueil();
 }
 export { carte };

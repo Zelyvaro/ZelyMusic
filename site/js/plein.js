@@ -5,6 +5,7 @@ import { audio, etat, courant, joue, duree, basculer, allerA, nomContexte } from
 import { animer, voyager, remplacerTexte, POSE } from './mouvement.js';
 import { barreLigne, pochette, peindreCoeurs, menuDe } from './composants.js';
 import { creerScene } from './scene.js';
+import { creerParoles, aParoles } from './paroles.js';
 
 const plein = $('plein'), carrousel = $('plein-piste');
 let scene, ligne = null, vu = -1, retour = null, enVol = null, en3d = false;
@@ -76,12 +77,34 @@ function mode3d(oui) {
     });
   }
   en3d = oui && !!scene;
+  if (en3d) modeParoles(false);
   plein.classList.toggle('en3d', en3d);
   $('plein-3d').setAttribute('aria-pressed', en3d);
   if (en3d && pleinOuvert()) { scene.definir(etat.file, etat.pos, true); branche(); scene.ouvrir(); scene.centre(true); }
   if (scene === null) $('plein-3d').hidden = true;
 }
-$('plein-3d').onclick = () => { mode3d(!en3d); memoire.ecrire('scene3d', en3d); };
+$('plein-3d').onclick = () => { mode3d(!en3d); memoire.ecrire('scene3d', en3d); if (en3d) memoire.ecrire('karaoke', false); };
+
+/* ───────── Paroles : à côté de la pochette sur ordinateur, à sa place sur téléphone ───────── */
+let texte = null;
+function modeParoles(oui) {
+  oui &&= aParoles(courant());
+  if (oui && en3d) mode3d(false);
+  plein.classList.toggle('enparoles', oui);
+  $('plein-paroles').setAttribute('aria-pressed', oui);
+  if (oui) texte ||= creerParoles($('plein-texte'));
+  else { texte?.fermer(); texte = null; }
+}
+$('plein-paroles').onclick = () => {
+  const oui = !texte, de = !mobile.matches && !en3d && centrale()?.getBoundingClientRect();
+  modeParoles(oui);
+  memoire.ecrire('karaoke', !!texte);
+  if (texte) memoire.ecrire('scene3d', false);
+  // La pochette glisse vers sa nouvelle place, les paroles arrivent en fondu
+  const n = de ? centrale() : null, a = n?.getBoundingClientRect();
+  if (a?.width) { plein.classList.add('passage'); animer(n, [{ transform: `translate(${de.x + de.width / 2 - a.x - a.width / 2}px,${de.y + de.height / 2 - a.y - a.height / 2}px) scale(${de.width / a.width})` }, { transform: 'none' }], { duration: 480, easing: POSE }).fini.then(() => plein.classList.remove('passage')); }
+  if (texte) animer($('plein-texte'), [{ opacity: 0, transform: mobile.matches ? 'translateY(24px)' : 'translateX(32px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: POSE });
+};
 
 /* ───────── Ouvrir et fermer ───────── */
 export function ouvrirPlein(de) {
@@ -95,6 +118,7 @@ export function ouvrirPlein(de) {
   dire('plein', true);
   montrer();
   mode3d(memoire.lire('scene3d', false));
+  modeParoles(!en3d && memoire.lire('karaoke', false));
   peindreTemps();
   if (mobile.matches) animer(plein, [{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 420, easing: POSE });
   else {
@@ -108,11 +132,11 @@ export function fermerPlein({ glisse = false } = {}) {
   if (!pleinOuvert()) return;
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   enVol?.remove();
-  const bas = glisse || mobile.matches, dy = glisse ? new DOMMatrix(getComputedStyle(plein).transform).m42 : 0, de = en3d ? null : centrale()?.getBoundingClientRect();
+  const bas = glisse || mobile.matches, dy = glisse ? new DOMMatrix(getComputedStyle(plein).transform).m42 : 0, de = en3d || bas ? null : centrale()?.getBoundingClientRect();
   plein.inert = true;
   document.body.classList.remove('plein-ouvert', 'repos');
   dire('plein', false);
-  const fin = () => { if (plein.inert) { plein.classList.remove('ouvert'); plein.style.transform = ''; } plein.getAnimations().forEach(a => a.cancel()); };
+  const fin = () => { if (plein.inert) { plein.classList.remove('ouvert'); plein.style.transform = ''; texte?.fermer(); texte = null; } plein.getAnimations().forEach(a => a.cancel()); };
   if (bas) animer(plein, [{ transform: `translateY(${dy}px)` }, { transform: 'translateY(100%)' }], { duration: 300, easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'forwards' }).fini.then(fin);
   else {
     if (de) voyager(de, $('barre-image'), { rayonDe: 8, duree: 420, arc: false });
@@ -142,6 +166,7 @@ quand('titre', ({ sens }) => {
   montrer(sens, elan);
   elan = 0;
   if (en3d) { scene.definir(etat.file, etat.pos); branche(); }
+  if (texte && !aParoles(courant())) modeParoles(false); else if (!texte && !en3d && memoire.lire('karaoke', false)) modeParoles(true);
   peindreTemps();
 });
 quand('file', () => { if (!pleinOuvert()) return; if (!carrousel.getAnimations().length) poser(); if (en3d) scene.definir(etat.file, etat.pos); });

@@ -6,6 +6,7 @@ import { reveiller } from './pouls.js';
 import { animer, voyager, visible, remplacerTexte, flip, annoncer, recenser, POSE } from './mouvement.js';
 import { pochette, peindre, peindreCoeurs, basculerAime, boutonCoeur, menuDe, menuOuvert, fermerMenu, partager, barreLigne, eq, lien } from './composants.js';
 import { construire, creerBiblio, nouvellePlaylist } from './pages.js';
+import { aParoles } from './paroles.js';
 import { ouvrirPlein, fermerPlein, pleinOuvert } from './plein.js';
 
 /* ───────── Navigation : chaque page garde sa position, et la pochette fait le lien entre les deux ───────── */
@@ -61,6 +62,7 @@ function peindreHaut(c) {
   $('app').dataset.pageIci = n;
   if (cherche) { const q = decodeURIComponent(c.split('/').slice(2).join('/')); if (champ.value.trim() !== q) champ.value = q; } else champ.value = '';
   $('effacer').hidden = !champ.value;
+  $('voir-paroles').setAttribute('aria-pressed', n === 'paroles');
   $('reculer').disabled = rang <= 0;
   $('avancer').disabled = rang >= sommet;
   haut.style.setProperty('--teinte', page.teinte);
@@ -129,6 +131,7 @@ addEventListener('popstate', e => {
 });
 for (const b of document.querySelectorAll('[data-recule]')) b.onclick = () => (rang > 0 ? history.back() : aller('#/'));
 $('avancer').onclick = () => history.forward();
+$('voir-paroles').onclick = () => (nomPage(chemin()) !== 'paroles' ? aller('#/paroles') : rang > 0 ? history.back() : aller('#/'));
 function normaliser() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (parId.has(h)) history.replaceState(history.state, '', `#/titre/${h}`); // anciens liens partagés
@@ -296,6 +299,7 @@ function changerPochette(hote, i, sens, grande = false) {
   return neuve;
 }
 const onde = barreLigne($('barre-onde'), { surGlisse: s => { $('ecoule').textContent = minutes(s); } });
+quand('titre', ({ i }) => { for (const id of ['voir-paroles', 'plein-paroles']) $(id).disabled = !aParoles(i); });
 quand('titre', ({ i, sens }) => {
   const t = titres[i], premiere = !document.body.classList.contains('a-lecture');
   document.body.classList.add('a-lecture');
@@ -406,7 +410,7 @@ addEventListener('keydown', e => {
   const f = {
     ' ': () => basculer(), k: () => basculer(),
     ArrowRight: () => avancer(audio.currentTime + 5), ArrowLeft: () => avancer(audio.currentTime - 5),
-    m: changerMuet, s: changerAlea, r: changerRepeter, q: () => $('voir-file').click(),
+    m: changerMuet, s: changerAlea, r: changerRepeter, q: () => $('voir-file').click(), p: () => { if (mobile.matches && !pleinOuvert()) ouvrirPlein($('mini-image').firstElementChild); $(pleinOuvert() ? 'plein-paroles' : 'voir-paroles').click(); },
     l: () => { if (courant() >= 0) basculerAime(courant(), pleinOuvert() ? $('plein-coeur') : mobile.matches ? $('mini-coeur') : $('barre-coeur')); },
     f: () => (pleinOuvert() ? fermerPlein() : ouvrirPlein((mobile.matches ? $('mini-image') : $('barre-image')).firstElementChild)),
     '/': chercherIci,
