@@ -1,5 +1,5 @@
 // Garde l'interface disponible hors connexion ; les fichiers audio passent toujours par le réseau.
-const CACHE = 'zelymusic-2';
+const CACHE = 'zelymusic-3';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

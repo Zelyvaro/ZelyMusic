@@ -1,5 +1,5 @@
 // Briques de l'interface : pochettes, cartes, rangées de titres, menus, fenêtres, barre de progression en onde.
-import { $, el, icone, minutes, combien, borne, calme, mobile, quand } from './base.js';
+import { $, el, icone, minutes, combien, borne, calme, mobile, quand, memoire } from './base.js';
 import { titres, image, genre, ARTISTE, estAime, aimer, liste, playlists, creerPlaylist, ajouterA, changerPlaylist, supprimerPlaylist } from './donnees.js';
 import { audio, etat, courant, joue, duree, lancer, jouerDans, basculerListe, ajouterFile, avancer } from './lecteur.js';
 import { chaqueImage, reveiller, son } from './pouls.js';
@@ -30,10 +30,10 @@ export function pochette(o, grande = false) {
 
 export const eq = () => el('span.eq', { 'aria-hidden': 'true' }, el('i'), el('i'), el('i'), el('i'));
 export function boutonJouer(classe, props) {
-  return el('button.jouer' + classe, props, el('span.onde-son'), el('span.disque'), el('span.glyphe'));
+  return el('button.jouer' + classe, props, el('span.disque'), el('span.glyphe'));
 }
 export function boutonCoeur(i) {
-  const b = el('button.rond.coeur', { data: { aimer: i }, 'aria-pressed': 'false', 'aria-label': 'Ajouter aux titres aimés' }, icone('coeur'), icone('coeur-plein', 'rempli'));
+  const b = el('button.rond.coeur', { data: { aimer: i }, 'aria-pressed': 'false', 'aria-label': 'Ajouter aux titres aimés' }, icone('ajoute'), icone('ajoute-plein', 'rempli'));
   b.onclick = e => { e.stopPropagation(); basculerAime(i, b); };
   return b;
 }
@@ -54,20 +54,24 @@ export function carte(o, { source, contexte, sousTitre } = {}) {
   const c = el('article.carte', { data: estTitre(o) ? { titre: o } : { source: o.id } },
     el('div.carte-image', {}, grande, eq()),
     el('a.carte-nom', { href: lien(o), textContent: nom(o) }),
-    el('span.carte-info', { textContent: sousTitre ?? (estTitre(o) ? genre(o) : o.type === 'Genre' ? combien(o.titres.length) : `${o.type}, ${combien(o.titres.length)}`) }),
+    el('span.carte-info', { textContent: sousTitre ?? (estTitre(o) ? genre(o) : o.type === 'Genre' ? combien(o.titres.length) : `${o.type} • ${combien(o.titres.length)}`) }),
     estTitre(o) || o.titres.length ? lecture : null);
   c.oncontextmenu = e => { e.preventDefault(); menuDe(o, e, { source, contexte }); };
   return c;
 }
 export function rayon(titre, objets, { href, options } = {}) {
-  const bande = el('div.bande', {}, objets.map((o, k) => { const c = carte(o, options?.(o)); c.style.setProperty('--n', Math.min(k, 9)); return c; }));
-  const va = s => bande.scrollBy({ left: s * bande.clientWidth * .82, behavior: calme.matches ? 'auto' : 'smooth' });
-  const g = el('button.fleche', { 'aria-label': `${titre}, reculer`, onclick: () => va(-1) }, icone('gauche')), d = el('button.fleche', { 'aria-label': `${titre}, avancer`, onclick: () => va(1) }, icone('droite'));
-  const maj = () => { g.disabled = bande.scrollLeft < 4; d.disabled = bande.scrollLeft + bande.clientWidth > bande.scrollWidth - 4; };
+  const bande = el('div.bande', {}, objets.map(o => carte(o, options?.(o))));
+  const va = s => bande.scrollBy({ left: s * bande.clientWidth * .8, behavior: calme.matches ? 'auto' : 'smooth' });
+  const g = el('button.fleche.g', { 'aria-label': `${titre}, reculer`, onclick: () => va(-1) }, icone('gauche')), d = el('button.fleche.d', { 'aria-label': `${titre}, avancer`, onclick: () => va(1) }, icone('droite'));
+  const r = el('section.rayon', { 'aria-label': titre },
+    el('header', {}, el('h2', {}, href ? el('a', { href, textContent: titre }) : titre), href ? el('a.tout', { href, textContent: 'Tout afficher' }) : null), bande, g, d);
+  const maj = () => {
+    g.disabled = bande.scrollLeft < 4; d.disabled = bande.scrollLeft + bande.clientWidth > bande.scrollWidth - 4;
+    r.classList.toggle('suite-g', !g.disabled); r.classList.toggle('suite-d', !d.disabled);
+  };
   bande.addEventListener('scroll', maj, { passive: true });
   new ResizeObserver(maj).observe(bande);
-  return el('section.rayon', { 'aria-label': titre },
-    el('header', {}, el('h2', {}, href ? el('a', { href, textContent: titre }) : titre), el('span.fleches', {}, g, d), href ? el('a.tout', { href, textContent: 'Tout afficher' }) : null), bande);
+  return r;
 }
 
 /* ───────── Rangées de titres ───────── */
@@ -75,11 +79,10 @@ export function piste(i, { n, ordre, contexte, playlist, sansGenre } = {}) {
   const t = titres[i], lire = () => jouerDans(ordre(), i, contexte);
   const vignette = pochette(i);
   vignette.dataset.voyage = `titre:${t.id}`;
-  const l = el('li.piste', { data: { titre: i, cle: t.id }, style: { '--n': Math.min(n ?? 0, 16) } },
+  const l = el('li.piste', { data: { titre: i, cle: t.id } },
     el('button.numero', { data: { nom: t.titre }, onclick: e => { e.stopPropagation(); lire(); } }, el('span.n', { textContent: n + 1 }), eq(), el('span.glyphe')),
-    vignette,
-    el('span.quoi', {}, el('a.nom', { href: lien(i), textContent: t.titre }), el('a.par', { href: '#/artiste', textContent: ARTISTE })),
-    sansGenre ? el('span') : el('a.genre', { href: `#/liste/${t.style}`, textContent: genre(i) }),
+    el('span.ident', {}, vignette, el('span.quoi', {}, el('a.nom', { href: lien(i), textContent: t.titre }), el('a.par', { href: '#/artiste', textContent: ARTISTE }))),
+    sansGenre ? el('span.vide-genre') : el('a.genre', { href: `#/liste/${t.style}`, textContent: genre(i) }),
     boutonCoeur(i),
     el('time', { textContent: minutes(t.duree) }),
     el('button.rond.plus', { 'aria-label': `Options de ${t.titre}`, 'data-bulle': 'Options', onclick: e => { e.stopPropagation(); menuDe(i, e.currentTarget, { source: ordre(), contexte, playlist }); } }, icone('points')));
@@ -93,10 +96,13 @@ export function piste(i, { n, ordre, contexte, playlist, sansGenre } = {}) {
   l.oncontextmenu = e => { e.preventDefault(); menuDe(i, e, { source: ordre(), contexte, playlist }); };
   return l;
 }
+/** Affichage des listes : normal, ou compact sur une ligne. */
+export const compact = () => memoire.lire('compact', false);
+export function choisirAffichage(v) { memoire.ecrire('compact', v); for (const t of document.querySelectorAll('.tableau')) t.classList.toggle('compact', v); }
 /** Liste complète avec tri par colonne. */
 export function tableau(is, { contexte, playlist, entete = true, sansGenre } = {}) {
   let tri = null, sens = 1, ordre = [...is];
-  const lignes = el('ol.pistes', { class: 'pistes' + (sansGenre ? ' sans-genre' : '') });
+  const lignes = el('ol.pistes');
   const poser = () => lignes.replaceChildren(...ordre.map((i, n) => piste(i, { n, ordre: () => ordre, contexte, playlist, sansGenre })));
   const cles = { titre: i => titres[i].titre, genre: i => genre(i) || '', duree: i => titres[i].duree };
   const trier = k => {
@@ -105,16 +111,15 @@ export function tableau(is, { contexte, playlist, entete = true, sansGenre } = {
     if (tri) ordre.sort((a, b) => { const x = cles[tri](a), y = cles[tri](b); return sens * (typeof x === 'number' ? x - y : x.localeCompare(y, 'fr')); });
     const rang = new Map(ordre.map((i, n) => [String(i), n]));
     flip(lignes, () => {
-      lignes.classList.add('deja');
       lignes.append(...[...lignes.children].sort((a, b) => rang.get(a.dataset.titre) - rang.get(b.dataset.titre)));
       [...lignes.children].forEach((l, n) => { l.querySelector('.n').textContent = n + 1; });
     });
     for (const b of tete.querySelectorAll('button')) { const ici = b.dataset.k === tri; b.classList.toggle('tri', ici); b.classList.toggle('inverse', ici && sens < 0); }
   };
   const col = (k, texte) => el(`button.col-${k}`, { data: { k }, 'aria-label': `Trier par ${texte.toLowerCase()}`, onclick: () => trier(k) }, k === 'duree' ? icone('horloge') : texte, icone('fleche-haut', 'sens'));
-  const tete = el('div.pistes-tete', { class: 'pistes-tete' + (sansGenre ? ' sans-genre' : '') }, el('span', { textContent: '#' }), col('titre', 'Titre'), sansGenre ? el('span') : col('genre', 'Genre'), el('span'), col('duree', 'Durée'), el('span'));
+  const tete = el('div.pistes-tete', {}, el('span', { textContent: '#' }), col('titre', 'Titre'), sansGenre ? el('span') : col('genre', 'Genre'), el('span'), col('duree', 'Durée'), el('span'));
   poser();
-  return { noeud: el('div.tableau', {}, entete ? tete : null, lignes), lignes, ordre: () => ordre };
+  return { noeud: el('div', { class: 'tableau' + (sansGenre ? ' sans-genre' : '') + (compact() ? ' compact' : '') }, entete ? tete : null, lignes), lignes, ordre: () => ordre };
 }
 
 /* ───────── Peindre l'état de lecture partout ───────── */
@@ -146,14 +151,14 @@ export function fermerMenu(rendre = true) {
   fond.classList.remove('la');
   if (rendre) retour?.focus?.({ preventScroll: true });
 }
-function ouvrirMenu(ou, tete, articles) {
+export function ouvrirMenu(ou, tete, articles) {
   fermerMenu(false);
   const feuille = mobile.matches, retour = document.activeElement;
   const noeud = el('div.menu', { role: 'menu', class: feuille ? 'menu feuille' : 'menu' });
   const fond = el('div.menu-fond', { onpointerdown: e => { e.preventDefault(); fermerMenu(); }, oncontextmenu: e => { e.preventDefault(); fermerMenu(); } });
   const remplir = (liste, titre) => {
-    const boutons = liste.filter(Boolean).map((a, k) => a === '-' ? el('hr') : el('button', {
-      role: 'menuitem', style: { '--n': k },
+    const boutons = liste.filter(Boolean).map(a => a === '-' ? el('hr') : el('button', {
+      role: 'menuitem', class: a.choisi ? 'choix' : undefined,
       onclick: () => { if (a.sous) { remplir(a.sous(), a.nom); placer(); noeud.querySelector('button')?.focus(); } else { fermerMenu(); a.faire(); } },
     }, icone(a.icone), el('span', { textContent: a.nom }), a.sous ? icone('droite', 'va') : null));
     noeud.replaceChildren(...(feuille && tete ? [tete] : []), ...(titre ? [el('p', { textContent: titre })] : []), ...boutons);
@@ -202,7 +207,7 @@ export function menuDe(o, ou, { source, contexte, playlist } = {}) {
     ouvrirMenu(ou, tete, [
       { icone: 'plus', nom: 'Ajouter à une playlist', sous: () => verslesPlaylists(o) },
       playlist && { icone: 'corbeille', nom: 'Retirer de cette playlist', faire: () => changerPlaylist(playlist, p => { p.titres = p.titres.filter(x => x !== titres[o].id); }) },
-      { icone: aime ? 'coeur-plein' : 'coeur', nom: aime ? 'Retirer des titres aimés' : 'Ajouter aux titres aimés', faire: () => basculerAime(o) },
+      { icone: aime ? 'ajoute-plein' : 'ajoute', nom: aime ? 'Retirer des titres aimés' : 'Ajouter aux titres aimés', faire: () => basculerAime(o) },
       { icone: 'file-plus', nom: 'Ajouter à la file d’attente', faire: () => { ajouterFile([o]); annoncer('Ajouté à la file d’attente'); } },
       '-',
       { icone: 'disque', nom: 'Voir le titre', faire: () => vaVers(lien(o)) },
@@ -261,7 +266,7 @@ export function barreOnde(hote, { ouverte = false, titre = null, surGlisse } = {
     D = Math.min(2, devicePixelRatio || 1); L = Math.round(r.width * D); H = Math.round(r.height * D);
     toile.width = L; toile.height = H;
     degrade = g.createLinearGradient(0, 0, L, 0);
-    degrade.addColorStop(0, '#8b5cf6'); degrade.addColorStop(.6, '#a78bfa'); degrade.addColorStop(1, '#6ea0ff');
+    degrade.addColorStop(0, '#9b7bff'); degrade.addColorStop(1, '#9b7bff');
     dernier = '';
     dessiner(0);
   }
@@ -331,5 +336,26 @@ export function barreOnde(hote, { ouverte = false, titre = null, surGlisse } = {
     },
     fermer() { quitter(); taille.disconnect(); },
   };
+}
+/** Barre de progression simple : un trait, un bouton au survol. */
+export function barreLigne(hote, { surGlisse } = {}) {
+  const curseur = el('input', { type: 'range', min: '0', max: '1000', step: '1', value: '0', 'aria-label': 'Position dans le titre' });
+  hote.classList.add('reglette');
+  hote.append(el('i'), el('b'), curseur);
+  let glisse = null;
+  const part = () => glisse ?? (duree() ? borne(audio.currentTime / duree(), 0, 1) : 0);
+  const peindre = () => {
+    const p = part(), d = duree();
+    hote.style.setProperty('--v', p.toFixed(5));
+    if (glisse === null) curseur.value = Math.round(p * 1000);
+    if (d) curseur.setAttribute('aria-valuetext', `${minutes(p * d)} sur ${minutes(d)}`);
+  };
+  curseur.addEventListener('input', () => { glisse = curseur.value / 1000; hote.classList.add('prise'); surGlisse?.(glisse * duree()); peindre(); });
+  curseur.addEventListener('change', () => { const s = curseur.value / 1000 * duree(); glisse = null; hote.classList.remove('prise'); avancer(s); peindre(); });
+  curseur.addEventListener('keydown', e => {
+    const s = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key];
+    if (s && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); avancer(audio.currentTime + s); }
+  });
+  return { get glisse() { return glisse !== null; }, peindre };
 }
 export { $ };

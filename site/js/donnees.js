@@ -1,16 +1,16 @@
 // Catalogue, titres aimés, playlists de l'auditeur et historique (tout reste sur son appareil).
-import { memoire, dire, nu } from './base.js';
+import { memoire, dire, nu, fonce } from './base.js';
 
 export const ARTISTE = 'ZELYVARO';
 const catalogue = await fetch('catalogue.json').then(r => r.json());
-export const titres = catalogue.titres;
+export const titres = catalogue.titres.map(t => ({ ...t, fond: fonce(t.couleur) }));
 export const parId = new Map(titres.map((t, i) => [t.id, i]));
 const enIndices = ids => ids.map(id => parId.get(id)).filter(i => i !== undefined);
 export const nomStyle = new Map(catalogue.styles.map(s => [s.id, s.nom]));
 export const image = (t, petite) => `covers/${t.id}${petite ? '-s' : ''}.webp`;
 export const genre = i => nomStyle.get(titres[i].style);
 
-const fixes = catalogue.listes.map(l => ({ ...l, titres: enIndices(l.titres), image: `listes/${l.id}.webp`, vignette: `listes/${l.id}-s.webp` }));
+const fixes = catalogue.listes.map(l => ({ ...l, couleur: fonce(l.couleur), titres: enIndices(l.titres), image: `listes/${l.id}.webp`, vignette: `listes/${l.id}-s.webp` }));
 export const genres = fixes.filter(l => l.type === 'Genre');
 export const selections = fixes.filter(l => l.type !== 'Genre');
 export const TOUS = titres.map((_, i) => i);
@@ -29,7 +29,7 @@ export function aimer(i) {
 /* ───────── Playlists de l'auditeur ───────── */
 let perso = memoire.lire('playlists', []).filter(p => p?.id && Array.isArray(p.titres));
 const ranger = () => { memoire.ecrire('playlists', perso); dire('playlists'); };
-const vers = p => ({ id: p.id, nom: p.nom, type: 'Playlist', perso: true, titres: enIndices(p.titres), couleur: p.titres.length ? titres[enIndices(p.titres)[0] ?? 0].couleur : '#4b3a86' });
+const vers = p => ({ id: p.id, nom: p.nom, type: 'Playlist', perso: true, titres: enIndices(p.titres), couleur: p.titres.length ? titres[enIndices(p.titres)[0] ?? 0].fond : '#3a3a3a' });
 export const playlists = () => perso.map(vers);
 export function creerPlaylist(ids = [], nom) {
   let n = perso.length + 1;
@@ -51,7 +51,7 @@ export function supprimerPlaylist(id) { perso = perso.filter(p => p.id !== id); 
 
 /* ───────── Toutes les listes, par identifiant ───────── */
 export function liste(id) {
-  if (id === 'aimes') return { id, nom: 'Titres aimés', type: 'Playlist', titres: enIndices(aimes), couleur: '#6d4be8', aimes: true };
+  if (id === 'aimes') return { id, nom: 'Titres aimés', type: 'Playlist', titres: enIndices(aimes), couleur: '#4a35a8', aimes: true };
   return fixes.find(l => l.id === id) || playlists().find(p => p.id === id) || null;
 }
 

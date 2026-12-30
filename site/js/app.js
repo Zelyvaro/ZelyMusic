@@ -1,12 +1,11 @@
 // Assemble le site : navigation entre pages, bibliothèque, barre de lecture, panneau de droite, raccourcis.
 import { $, el, icone, changerIcone, memoire, minutes, borne, calme, mobile, tactile, quand, combien } from './base.js';
-import { titres, parId, genre, liste, ARTISTE } from './donnees.js';
+import { titres, parId, genre, genres, liste, image, TOUS, ARTISTE } from './donnees.js';
 import { audio, etat, courant, joue, duree, basculer, suite, allerA, avancer, aSuivre, retirerFile, viderFile, deplacerFile, changerAlea, changerRepeter, changerVolume, changerMuet, nomContexte, lienContexte, reprendre } from './lecteur.js';
 import { reveiller } from './pouls.js';
 import { animer, voyager, visible, remplacerTexte, flip, annoncer, recenser, POSE } from './mouvement.js';
-import { pochette, peindre, peindreCoeurs, basculerAime, boutonCoeur, menuDe, menuOuvert, fermerMenu, partager, barreOnde, eq, lien } from './composants.js';
+import { pochette, peindre, peindreCoeurs, basculerAime, boutonCoeur, menuDe, menuOuvert, fermerMenu, partager, barreLigne, eq, lien } from './composants.js';
 import { construire, creerBiblio, nouvellePlaylist } from './pages.js';
-import { allumer } from './lumiere.js';
 import { ouvrirPlein, fermerPlein, pleinOuvert } from './plein.js';
 
 /* ───────── Navigation : chaque page garde sa position, et la pochette fait le lien entre les deux ───────── */
@@ -44,7 +43,7 @@ function afficher({ retour = false } = {}) {
   if (ancienne) {
     ancienne.inert = true;
     ancienne.style.zIndex = 2;
-    animer(ancienne, [{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: 'ease', fill: 'forwards' }).fini.then(() => ancienne.remove());
+    animer(ancienne, [{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: 'ease', fill: 'forwards' }).fini.then(() => ancienne.remove());
   }
   if (de) voyager(de, p.pochette, { rayonDe });
   else if (retour && cleAvant && visible(rectAvant)) {
@@ -59,8 +58,8 @@ const titreOnglet = () => (courant() >= 0 && joue() ? `${titres[courant()].titre
 function peindreHaut(c) {
   const n = nomPage(c), cherche = n === 'recherche';
   for (const a of document.querySelectorAll('[data-page]')) a.dataset.page === n ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
-  haut.classList.toggle('cherche', cherche);
-  if (cherche) { const q = decodeURIComponent(c.split('/').slice(2).join('/')); if (champ.value !== q) champ.value = q; } else champ.value = '';
+  $('app').dataset.pageIci = n;
+  if (cherche) { const q = decodeURIComponent(c.split('/').slice(2).join('/')); if (champ.value.trim() !== q) champ.value = q; } else champ.value = '';
   $('effacer').hidden = !champ.value;
   $('reculer').disabled = rang <= 0;
   $('avancer').disabled = rang >= sommet;
@@ -72,22 +71,24 @@ function peindreHaut(c) {
 }
 function defile() {
   if (!vue) return;
-  const y = vue.scrollTop, tete = vue.querySelector('.entete, .entete-artiste'), seuil = tete ? tete.offsetTop + tete.offsetHeight - 80 : 40;
-  haut.style.setProperty('--s', borne(y / Math.max(1, seuil), 0, 1).toFixed(3));
-  haut.classList.toggle('colle', !!tete && y > seuil + 60);
-  if (tete && !calme.matches) vue.style.setProperty('--y', Math.min(y, 700) + 'px');
+  const y = vue.scrollTop, tete = vue.querySelector('.entete, .entete-artiste'), seuil = tete ? tete.offsetHeight - 64 : 0;
+  // La barre se remplit quand l'en-tête s'en va ; le nom et le bouton arrivent quand le grand bouton passe dessous
+  haut.style.setProperty('--s', tete ? borne((y - seuil * .55) / (seuil * .45), 0, 1).toFixed(3) : 0);
+  haut.classList.toggle('colle', !!tete && y > seuil + 74);
+  vue.classList.toggle('descendue', y > 8);
+  if (tete && !calme.matches && (mobile.matches || tete.matches('.entete-artiste'))) vue.style.setProperty('--y', Math.min(y, 700) + 'px');
   positions.set(rang, y);
   peindreAscenseur();
 }
 
 // Barre de défilement posée par-dessus la page, pour que son dégradé aille d'un bord à l'autre
 const ascenseur = $('ascenseur');
-const course = () => { const h = vue.clientHeight, H = vue.scrollHeight, t = Math.max(44, (h - 72) * h / H); return { h, H, t, place: h - 72 - t }; };
+const course = () => { const h = vue.clientHeight, H = vue.scrollHeight, t = Math.max(44, (h - 64) * h / H); return { h, H, t, place: h - 64 - t }; };
 function peindreAscenseur() {
   const { h, H, t, place } = course();
   ascenseur.hidden = H <= h + 2;
   ascenseur.style.height = t + 'px';
-  ascenseur.style.transform = `translateY(${68 + place * (vue.scrollTop / Math.max(1, H - h))}px)`;
+  ascenseur.style.transform = `translateY(${64 + place * (vue.scrollTop / Math.max(1, H - h))}px)`;
 }
 const mesureVue = new ResizeObserver(() => vue && peindreAscenseur());
 ascenseur.onpointerdown = e => {
@@ -126,7 +127,7 @@ addEventListener('popstate', e => {
   rang = r;
   afficher({ retour });
 });
-$('reculer').onclick = () => history.back();
+for (const b of document.querySelectorAll('[data-recule]')) b.onclick = () => (rang > 0 ? history.back() : aller('#/'));
 $('avancer').onclick = () => history.forward();
 function normaliser() {
   const h = decodeURIComponent(location.hash.slice(1));
@@ -137,6 +138,7 @@ function normaliser() {
 /* ───────── Recherche ───────── */
 champ.oninput = () => {
   $('effacer').hidden = !champ.value;
+  if (nomPage(chemin()) !== 'recherche') { if (champ.value.trim()) aller('#/recherche/' + encodeURIComponent(champ.value.trim())); return; }
   history.replaceState({ rang }, '', '#/recherche' + (champ.value.trim() ? '/' + encodeURIComponent(champ.value.trim()) : ''));
   page?.chercher?.(champ.value);
   vue.scrollTop = 0;
@@ -147,22 +149,21 @@ $('effacer').onclick = () => { champ.value = ''; champ.oninput(); champ.focus();
 const gauche = $('gauche'), biblio = creerBiblio();
 $('biblio-puces').append(biblio.puces);
 $('biblio-defile').append(biblio.outils, biblio.liste);
-$('creer').onclick = nouvellePlaylist;
-const largeurs = { gauche: memoire.lire('largeur', 300), reduite: memoire.lire('reduite', false) };
+$('creer').onclick = $('creer-tel').onclick = nouvellePlaylist;
+const largeurs = { gauche: memoire.lire('largeur', 340), reduite: memoire.lire('reduite', false) };
 function peindreGauche() {
   const etroit = innerWidth < 1080, r = largeurs.reduite || etroit;
   document.body.classList.toggle('gauche-reduite', r);
   $('app').style.setProperty('--lg', (r ? 72 : largeurs.gauche) + 'px');
   $('reduire').setAttribute('aria-expanded', !r);
   $('reduire').dataset.bulle = r ? 'Agrandir la bibliothèque' : 'Réduire la bibliothèque';
-  for (const a of gauche.querySelectorAll('[data-bulle-reduite]')) r ? (a.dataset.bulle = a.dataset.bulleReduite) : delete a.dataset.bulle;
 }
 $('reduire').onclick = () => { if (innerWidth < 1080) { aller('#/bibliotheque'); return; } largeurs.reduite = !largeurs.reduite; memoire.ecrire('reduite', largeurs.reduite); peindreGauche(); };
 $('poignee').onpointerdown = e => {
   const p = $('poignee');
   p.setPointerCapture(e.pointerId);
   document.body.classList.add('redimensionne');
-  p.onpointermove = m => { const x = m.clientX - 12; largeurs.reduite = x < 190; if (!largeurs.reduite) largeurs.gauche = Math.round(borne(x, 260, 420)); peindreGauche(); };
+  p.onpointermove = m => { const x = m.clientX - 12; largeurs.reduite = x < 190; if (!largeurs.reduite) largeurs.gauche = Math.round(borne(x, 280, 420)); peindreGauche(); };
   p.onpointerup = p.onpointercancel = () => { p.onpointermove = null; document.body.classList.remove('redimensionne'); memoire.ecrire('largeur', largeurs.gauche); memoire.ecrire('reduite', largeurs.reduite); };
 };
 
@@ -247,10 +248,11 @@ function peindreEnCours(neuf, sens = 1) {
   const i = courant(), t = titres[i];
   if (neuf || !droite.querySelector('.encours')) {
     droite.replaceChildren(tetePanneau(el('a.contexte', { id: 'd-contexte' })), el('div.encours.defile', {},
-      el('div.encours-image', { id: 'd-image' }, el('div.halo'), el('button.cadre', { 'aria-label': 'Ouvrir le lecteur plein écran', onclick: () => ouvrirPlein($('d-image').querySelector('.pochette')) })),
+      el('div.encours-image', { id: 'd-image' }, el('button.cadre', { 'aria-label': 'Ouvrir le lecteur plein écran', onclick: () => ouvrirPlein($('d-image').querySelector('.pochette')) })),
       el('div.encours-titre', {}, el('div', {}, el('a.ligne-texte', { id: 'd-titre' }), el('a.ligne-texte.par', { id: 'd-par', href: '#/artiste' })), el('span', { id: 'd-coeur' })),
-      el('section.encart', { id: 'd-suite' }),
-      el('section.encart', {}, el('h3', { textContent: 'Crédits' }), el('dl', {}, el('dt', { textContent: ARTISTE }), el('dd', { textContent: 'Artiste' }), el('dt', { textContent: 'Suno' }), el('dd', { textContent: 'Création musicale' }), el('dt', { id: 'd-genre' }), el('dd', { textContent: 'Genre' })))));
+      el('a.encart.artiste-carte', { href: '#/artiste' }, el('span.artiste-image', {}, TOUS.slice(0, TOUS.length < 8 ? 1 : 8).map(k => el('img', { src: image(titres[k], TOUS.length > 7), alt: '', loading: 'lazy' })), el('strong', { textContent: 'À propos de l’artiste' })), el('span.artiste-texte', {}, el('strong', { textContent: ARTISTE }), `${combien(TOUS.length)} • ${genres.length} genres`)),
+      el('section.encart', {}, el('h3', { textContent: 'Crédits' }), el('dl', {}, el('dt', { textContent: ARTISTE }), el('dd', { textContent: 'Artiste' }), el('dt', { textContent: 'Suno' }), el('dd', { textContent: 'Création musicale' }), el('dt', { id: 'd-genre' }), el('dd', { textContent: 'Genre' }))),
+      el('section.encart', { id: 'd-suite' })));
     nPanneau = -1;
   }
   $('d-contexte').textContent = nomContexte(); $('d-contexte').href = lienContexte();
@@ -267,7 +269,7 @@ function peindreEnCours(neuf, sens = 1) {
   $('d-suite').hidden = !s;
   if (s && +$('d-suite').dataset.u !== s.u) {
     $('d-suite').dataset.u = s.u;
-    $('d-suite').replaceChildren(el('header', {}, el('h3', { textContent: 'À suivre' }), el('button.texte', { textContent: 'Ouvrir la file', onclick: () => panneau('file') })), el('ol', {}, rangFile(s)));
+    $('d-suite').replaceChildren(el('header', {}, el('h3', { textContent: 'Titre suivant' }), el('button.texte', { textContent: 'Ouvrir la file', onclick: () => panneau('file') })), el('ol', {}, rangFile(s)));
   }
   recenser();
 }
@@ -293,11 +295,11 @@ function changerPochette(hote, i, sens, grande = false) {
   }
   return neuve;
 }
-const onde = barreOnde($('barre-onde'), { surGlisse: s => { $('ecoule').textContent = minutes(s); } });
+const onde = barreLigne($('barre-onde'), { surGlisse: s => { $('ecoule').textContent = minutes(s); } });
 quand('titre', ({ i, sens }) => {
   const t = titres[i], premiere = !document.body.classList.contains('a-lecture');
   document.body.classList.add('a-lecture');
-  document.documentElement.style.setProperty('--ct', t.couleur);
+  document.documentElement.style.setProperty('--ct', t.fond);
   // Lancé d'un clic : la pochette vole jusqu'au lecteur. Sinon elle glisse dans le sens de la lecture.
   const source = clic && performance.now() - clic.t < 400 && clic.p.isConnected ? clic.p : null, bas = mobile.matches ? 'mini-image' : 'barre-image';
   clic = null;
@@ -337,7 +339,7 @@ for (const id of ['barre-coeur', 'mini-coeur', 'plein-coeur']) $(id).onclick = (
 function peindreModes() {
   const r = etat.repeter;
   for (const b of document.querySelectorAll('[data-mode=alea]')) { b.setAttribute('aria-pressed', etat.alea); b.dataset.bulle = etat.alea ? 'Désactiver la lecture aléatoire' : 'Activer la lecture aléatoire'; }
-  for (const b of document.querySelectorAll('[data-mode=repeter]')) { b.setAttribute('aria-pressed', r > 0); b.setAttribute('aria-label', ['Répéter', 'Répéter la liste, activé', 'Répéter ce titre, activé'][r]); b.dataset.bulle = ['Répéter', 'Répéter ce titre', 'Ne plus répéter'][r]; b.querySelector('b').textContent = r === 2 ? '1' : ''; }
+  for (const b of document.querySelectorAll('[data-mode=repeter]')) { b.setAttribute('aria-pressed', r > 0); b.setAttribute('aria-label', ['Répéter', 'Répéter la liste, activé', 'Répéter ce titre, activé'][r]); b.dataset.bulle = ['Répéter', 'Répéter ce titre', 'Ne plus répéter'][r]; changerIcone(b, r === 2 ? 'repeter-un' : 'repeter'); }
 }
 quand('modes', peindreModes);
 for (const b of document.querySelectorAll('.commandes [data-mode]')) b.onclick = () => {
@@ -349,10 +351,10 @@ for (const b of document.querySelectorAll('.commandes [data-mode]')) b.onclick =
 function peindreVolume() {
   const v = etat.muet ? 0 : etat.volume;
   $('volume').value = v;
-  $('volume').style.setProperty('--v', v / 100);
+  $('volume').parentElement.style.setProperty('--v', v / 100);
   $('muet').setAttribute('aria-pressed', etat.muet);
   $('muet').setAttribute('aria-label', etat.muet ? 'Rétablir le son' : 'Couper le son');
-  changerIcone($('muet'), v ? 'son' : 'muet');
+  changerIcone($('muet'), v > 45 ? 'son' : v ? 'son-bas' : 'muet');
 }
 quand('volume', peindreVolume);
 $('volume').oninput = e => changerVolume(+e.target.value);
@@ -387,10 +389,11 @@ quand('playlists', () => { biblio.remplir(true); page?.rafraichir?.('playlists')
 quand('aimes', () => { biblio.remplir(true); page?.rafraichir?.('aimes'); });
 
 /* ───────── Clavier ───────── */
+const chercherIci = () => { if (mobile.matches && nomPage(chemin()) !== 'recherche') aller('#/recherche'); champ.focus(); champ.select(); };
 addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (menuOuvert()) fermerMenu(); else if (mode && flottant()) panneau(null, false); else if (pleinOuvert()) fermerPlein(); return; }
   if (e.target.closest?.('dialog')) return;
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (pleinOuvert()) fermerPlein(); if (nomPage(chemin()) === 'recherche') champ.focus(); else aller('#/recherche'); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (pleinOuvert()) fermerPlein(); chercherIci(); return; }
   const texte = e.target.matches?.('input:not([type=range]), textarea');
   if (texte) return;
   if (e.ctrlKey || e.metaKey || e.shiftKey) {
@@ -406,7 +409,7 @@ addEventListener('keydown', e => {
     m: changerMuet, s: changerAlea, r: changerRepeter, q: () => $('voir-file').click(),
     l: () => { if (courant() >= 0) basculerAime(courant(), pleinOuvert() ? $('plein-coeur') : mobile.matches ? $('mini-coeur') : $('barre-coeur')); },
     f: () => (pleinOuvert() ? fermerPlein() : ouvrirPlein((mobile.matches ? $('mini-image') : $('barre-image')).firstElementChild)),
-    '/': () => (nomPage(chemin()) === 'recherche' ? champ.focus() : aller('#/recherche')),
+    '/': chercherIci,
   }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (!f || (curseur && e.key.startsWith('Arrow')) || (e.key === ' ' && e.target.closest?.('button, a, [role=menuitem]'))) return;
   e.preventDefault();
@@ -426,21 +429,20 @@ normaliser();
 biblio.remplir();
 adapter();
 addEventListener('resize', adapter);
-allumer();
 peindreModes(); peindreVolume();
 afficher();
 if (!reprendre()) onde.peindre();
 // Pendant le logo, la carte graphique prépare les effets des pages : la première ouverture ne saccade pas
-const chauffe = el('div.chauffe', { 'aria-hidden': 'true' }, el('div.vue.p-liste', {}, el('div.vue-fond'), el('div.entete', {}, el('div.entete-image', {}, el('div.halo'), pochette(0, true)), el('div.jouer.grand', {}, el('span.onde-son'), el('span.disque'), el('span.glyphe')))),
-  el('div.vol', { style: { left: '40px', top: '40px', width: '160px', height: '160px' } }, pochette(1, true)), el('div.ligne-texte.deborde', { textContent: 'ZelyMusic' }));
+const chauffe = el('div.chauffe', { 'aria-hidden': 'true' }, el('div.vue.p-liste', {}, el('div.vue-fond'), el('div.entete', {}, el('div.entete-image', {}, pochette(0, true)), el('div.jouer.grand', {}, el('span.disque'), el('span.glyphe')))),
+  el('div.vol', { style: { left: '40px', top: '40px', width: '160px', height: '160px' } }, pochette(0, true)), el('div.ligne-texte.deborde', { textContent: 'ZelyMusic' }));
 if (!calme.matches) {
   document.body.append(chauffe);
-  for (const x of chauffe.querySelectorAll('.pochette, .halo, .jouer')) x.animate([{ transform: 'translateX(-30px) scale(.8)', opacity: .5 }, { transform: 'scale(1.1) rotateY(8deg)', opacity: 1 }], { duration: 700 });
+  for (const x of chauffe.querySelectorAll('.pochette, .jouer')) x.animate([{ transform: 'translateX(-30px) scale(.8)', opacity: .5 }, { transform: 'scale(1.1) rotateY(8deg)', opacity: 1 }], { duration: 700 });
 }
-await Promise.race([document.fonts.load('800 40px Outfit'), new Promise(r => setTimeout(r, 1200))]);
-await new Promise(r => setTimeout(r, calme.matches ? 0 : Math.max(0, 780 - performance.now())));
+await Promise.race([document.fonts.load('800 40px Figtree'), new Promise(r => setTimeout(r, 1200))]);
+await new Promise(r => setTimeout(r, calme.matches ? 0 : Math.max(0, 620 - performance.now())));
 document.body.classList.add('pret');
 chauffe.remove();
-$('demarrage').addEventListener('transitionend', () => $('demarrage').remove(), { once: true });
+setTimeout(() => $('demarrage').remove(), 400);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 export { combien };

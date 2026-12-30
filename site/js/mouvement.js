@@ -1,4 +1,4 @@
-// Tout ce qui bouge par réponse à un geste : vol des pochettes, titres qui changent, listes réordonnées, inclinaison.
+// Tout ce qui bouge par réponse à un geste : vol des pochettes, titres qui changent, listes réordonnées.
 import { $, el, calme, tactile, borne } from './base.js';
 import { chaqueImage, son } from './pouls.js';
 
@@ -52,10 +52,10 @@ export function remplacerTexte(hote, texte, sens = 1) {
   if (avant) {
     avant.classList.add('sort');
     avant.getAnimations().forEach(a => a.cancel());
-    animer(avant, [{ transform: 'none', opacity: 1 }, { transform: `translateY(${-sens * 90}%)`, opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).fini.then(() => avant.remove());
+    animer(avant, [{ transform: 'none', opacity: 1 }, { transform: `translateY(${-sens * 90}%)`, opacity: 0 }], { duration: 180, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).fini.then(() => avant.remove());
   }
   hote.append(neuf);
-  if (avant) animer(neuf, [{ transform: `translateY(${sens * 100}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, delay: 90, fill: 'backwards' });
+  if (avant) animer(neuf, [{ transform: `translateY(${sens * 100}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340, delay: 60, fill: 'backwards' });
   setTimeout(() => defiler(hote, neuf), 700);
 }
 /** Titre trop long : il défile doucement, puis revient. */
@@ -82,35 +82,9 @@ export function flip(hote, changer) {
 }
 
 export function eclater(b) {
-  if (calme.matches) return;
-  const c = b.getBoundingClientRect(), hote = el('div.eclats', { style: { left: c.left + c.width / 2 + 'px', top: c.top + c.height / 2 + 'px' } });
-  document.body.append(hote);
-  const fins = [];
-  for (let k = 0; k < 12; k++) {
-    const a = k / 12 * 360 + (k % 2) * 9, x = el('i');
-    hote.append(x);
-    fins.push(animer(x, [{ transform: `rotate(${a}deg) translateY(-9px) scaleY(.4)`, opacity: 1 }, { transform: `rotate(${a}deg) translateY(${k % 2 ? -22 : -32}px) scaleY(${k % 2 ? .5 : 1})`, opacity: 0 }], { duration: 560 }).fini);
-  }
-  const coeur = b.querySelector('svg');
-  if (coeur) animer(coeur, [{ transform: 'scale(.4)' }, { transform: 'none' }], { duration: 620, easing: RESSORT });
-  Promise.all(fins).then(() => hote.remove());
+  const x = b.querySelector('.rempli');
+  if (x) animer(x, [{ transform: 'scale(.4)' }, { transform: 'scale(1.18)', offset: .45 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
 }
-
-/* ───────── Pochettes qui s'inclinent sous la souris ───────── */
-let incline = null;
-document.addEventListener('pointermove', e => {
-  if (e.pointerType !== 'mouse' || calme.matches) return;
-  const c = e.target.closest?.('.carte, .incline');
-  if (incline && incline !== c) { incline.style.setProperty('--rx', '0deg'); incline.style.setProperty('--ry', '0deg'); incline = null; }
-  if (!c) return;
-  incline = c;
-  const p = c.querySelector('.pochette') || c, r = p.getBoundingClientRect();
-  const x = borne((e.clientX - r.left) / r.width, 0, 1), y = borne((e.clientY - r.top) / r.height, 0, 1);
-  c.style.setProperty('--ry', ((x - .5) * 13).toFixed(1) + 'deg');
-  c.style.setProperty('--rx', ((.5 - y) * 13).toFixed(1) + 'deg');
-  c.style.setProperty('--lx', (x * 100).toFixed(0) + '%');
-  c.style.setProperty('--ly', (y * 100).toFixed(0) + '%');
-}, { passive: true });
 
 /* ───────── Bulles des boutons ───────── */
 let bulle = null, attente = 0;
@@ -123,7 +97,7 @@ function montrerBulle(b) {
   const r = b.getBoundingClientRect(), w = n.offsetWidth, h = n.offsetHeight, dessus = r.top > h + 18;
   n.style.left = borne(r.left + r.width / 2 - w / 2, 8, innerWidth - w - 8) + 'px';
   n.style.top = (dessus ? r.top - h - 8 : r.bottom + 8) + 'px';
-  animer(n, [{ opacity: 0, transform: `translateY(${dessus ? 6 : -6}px) scale(.94)` }, { opacity: 1, transform: 'none' }], { duration: 260 });
+  animer(n, [{ opacity: 0, transform: `translateY(${dessus ? 4 : -4}px)` }, { opacity: 1, transform: 'none' }], { duration: 160 });
   bulle = n;
 }
 if (!tactile.matches) {
@@ -136,14 +110,12 @@ if (!tactile.matches) {
   for (const n of ['pointerdown', 'keydown', 'wheel', 'blur']) addEventListener(n, cacherBulle, { passive: true, capture: true });
 }
 
-/* ───────── Égaliseurs, logo et halos suivent le son ───────── */
-let barres = [], logos = [], halos = [], boutons = [];
+/* ───────── Égaliseurs et logo suivent le son ───────── */
+let barres = [], logos = [];
 /** À rappeler quand le contenu affiché change. */
 export function recenser() {
   barres = [...document.querySelectorAll('.joue .eq i')];
   logos = [...document.querySelectorAll('.logo-vif')].map(l => [...l.querySelectorAll('g[data-b]')]);
-  halos = [...document.querySelectorAll('.halo')];
-  boutons = [...document.querySelectorAll('.jouer.grand.joue .onde-son')];
 }
 const BANDE_EQ = [1, 5, 9, 3];
 chaqueImage(() => {
@@ -155,8 +127,6 @@ chaqueImage(() => {
     const v = 1 - son.energie * .5 + b[k * 2 + 1] * .62 * (son.energie > .01 ? 1 : 0);
     l[k].style.transform = `scaleY(${borne(v, .45, 1.18).toFixed(3)})`;
   }
-  for (const h of halos) { h.style.transform = `scale(${(1 + son.basses * .16).toFixed(3)})`; h.style.opacity = (.42 + son.basses * .5).toFixed(3); }
-  for (const h of boutons) h.style.transform = `scale(${(1 + son.basses * .34).toFixed(3)})`;
 });
 
 /* ───────── Annonces ───────── */

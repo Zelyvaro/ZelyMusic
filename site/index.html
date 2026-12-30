@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>ZelyMusic</title>
 <meta name="description" content="Toutes les musiques de ZELYVARO, à écouter en ligne.">
-<meta name="theme-color" content="#05030b">
+<meta name="theme-color" content="#000000">
 <meta property="og:title" content="ZelyMusic">
 <meta property="og:description" content="Toutes les musiques de ZELYVARO, à écouter en ligne.">
 <meta property="og:image" content="https://zelyvaro.github.io/ZelyMusic/partage.jpg">
@@ -14,64 +14,96 @@
 <link rel="icon" href="icone-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="fonts/Outfit-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Outfit-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="catalogue.json" as="fetch" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- Icônes : Phosphor (MIT). Police : Figtree (OFL). -->
 <svg width="0" height="0" class="hors" aria-hidden="true">
   <defs><clipPath id="barres-z"><path d="M0 0h2.9v28H0zM4.200 0h2.900v28H4.200zM8.400 0h2.900v28H8.400zM12.600 0h2.900v28h-2.900zM16.800 0h2.900v28h-2.900zM21 0h2.900v28H21zM25.200 0H28v28h-2.800z"/></clipPath><clipPath id="z0"><path d="M0 0h2.900v28h-2.900z"/></clipPath><clipPath id="z1"><path d="M4.2 0h2.900v28h-2.900z"/></clipPath><clipPath id="z2"><path d="M8.4 0h2.900v28h-2.900z"/></clipPath><clipPath id="z3"><path d="M12.6 0h2.900v28h-2.900z"/></clipPath><clipPath id="z4"><path d="M16.8 0h2.900v28h-2.900z"/></clipPath><clipPath id="z5"><path d="M21 0h2.900v28h-2.900z"/></clipPath><clipPath id="z6"><path d="M25.1 0h2.900v28h-2.900z"/></clipPath></defs>
   <symbol id="i-logo" viewBox="0 0 28 28"><path clip-path="url(#barres-z)" fill="currentColor" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></symbol>
-  <symbol id="i-suivant" viewBox="0 0 24 24"><path fill="currentColor" d="M4 5.200c0-1 1.100-1.500 1.900-1l9.600 6.900V5.500a1.250 1.250 0 0 1 2.500 0v13a1.250 1.250 0 0 1-2.500 0v-5.600l-9.600 6.900c-.800.500-1.900 0-1.900-1z"/></symbol>
-  <symbol id="i-precedent" viewBox="0 0 24 24"><path fill="currentColor" d="M20 5.200c0-1-1.100-1.500-1.900-1l-9.600 6.900V5.500a1.250 1.250 0 0 0-2.500 0v13a1.250 1.250 0 0 0 2.500 0v-5.600l9.600 6.900c.800.500 1.900 0 1.900-1z"/></symbol>
-  <symbol id="i-alea" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h3.200c1.400 0 2.700.700 3.500 1.900l4.600 8.200c.8 1.200 2.100 1.900 3.500 1.900H21m-3-3 3 3-3 3M3 18h3.200c1.400 0 2.700-.7 3.500-1.900l.6-1M14 8.500l.3-.6C15.100 6.700 16.400 6 17.800 6H21m-3-3 3 3-3 3"/></symbol>
-  <symbol id="i-repeter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
-  <symbol id="i-coeur" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.500C5 15.800 2.500 12.300 2.500 8.700A5.200 5.200 0 0 1 7.700 3.500c1.800 0 3.400.900 4.300 2.400a5 5 0 0 1 4.300-2.400 5.200 5.200 0 0 1 5.200 5.200c0 3.600-2.500 7.100-9.500 11.800z"/></symbol>
-  <symbol id="i-chercher" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.500 17.500a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5.500-5.500"/></symbol>
-  <symbol id="i-fermer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></symbol>
-  <symbol id="i-partager" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
-  <symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.500 5.500 5.500L20 6.500"/></symbol>
-  <symbol id="i-gauche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 7 12l8 8"/></symbol>
-  <symbol id="i-droite" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 8 8-8 8"/></symbol>
-  <symbol id="i-son" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18.500 6a8.500 8.500 0 0 1 0 12"/></symbol>
-  <symbol id="i-muet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
-  <symbol id="i-coeur-plein" viewBox="0 0 24 24"><path fill="currentColor" d="M12 20.500C5 15.800 2.500 12.300 2.500 8.700A5.200 5.200 0 0 1 7.700 3.500c1.800 0 3.400.900 4.300 2.400a5 5 0 0 1 4.300-2.400 5.200 5.200 0 0 1 5.200 5.200c0 3.600-2.500 7.100-9.500 11.800z"/></symbol>
-  <symbol id="i-accueil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.2 12 3.500l8 6.700V19a1.500 1.500 0 0 1-1.500 1.500H15V14H9v6.500H5.500A1.500 1.500 0 0 1 4 19z"/></symbol>
-  <symbol id="i-accueil-plein" viewBox="0 0 24 24"><path fill="currentColor" d="M11.350 2.720a1 1 0 0 1 1.300 0l8 6.700a1 1 0 0 1 .350.780V19a2.500 2.500 0 0 1-2.500 2.500H15a1 1 0 0 1-1-1V15h-4v5.500a1 1 0 0 1-1 1H5.500A2.500 2.500 0 0 1 3 19v-8.800a1 1 0 0 1 .350-.780z"/></symbol>
-  <symbol id="i-biblio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16M9 4v16M14.500 4.400 20 19.500"/></symbol>
-  <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
-  <symbol id="i-file-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h9M4 18h7M18 13v8M14 17h8"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.500v15M4.500 12h15"/></symbol>
-  <symbol id="i-panneau" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.500 4h13A1.500 1.500 0 0 1 20 5.500v13a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 18.500v-13A1.500 1.500 0 0 1 5.500 4zM10.500 9v6l4.500-3z"/></symbol>
-  <symbol id="i-ecran" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-6.500 6.500M10 20H4v-6M4 20l6.500-6.500"/></symbol>
-  <symbol id="i-bas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 8.500 8 8 8-8"/></symbol>
-  <symbol id="i-haut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 15.500 8-8 8 8"/></symbol>
-  <symbol id="i-fleche-haut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M6 11l6-6 6 6"/></symbol>
-  <symbol id="i-horloge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5.300l3.300 2"/></symbol>
-  <symbol id="i-corbeille" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.500h16M9 6.500V4h6v2.500M6 6.500l1 13.500h10l1-13.500M10 11v5M14 11v5"/></symbol>
-  <symbol id="i-crayon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.500L16.500 4 20 7.500 8.500 19z"/></symbol>
-  <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.500V5.500l11-2v12M9 17.500a2.750 2.750 0 1 1-5.500 0 2.750 2.750 0 0 1 5.500 0zM20 15.500a2.750 2.750 0 1 1-5.500 0 2.750 2.750 0 0 1 5.500 0z"/></symbol>
-  <symbol id="i-disque" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/></symbol>
-  <symbol id="i-tri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h11M4 18h6"/></symbol>
-  <symbol id="i-points" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></symbol>
-  <symbol id="i-attrape" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9.500h14M5 14.500h14"/></symbol>
+  <symbol id="i-suivant" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40V216a8,8,0,0,1-16,0V146.77L72.43,221.55A15.95,15.95,0,0,1,48,208.12V47.88A15.95,15.95,0,0,1,72.43,34.45L192,109.23V40a8,8,0,0,1,16,0Z"/></symbol>
+  <symbol id="i-precedent" viewBox="0 0 256 256" fill="currentColor"><path d="M208,47.88V208.12a16,16,0,0,1-24.43,13.43L64,146.77V216a8,8,0,0,1-16,0V40a8,8,0,0,1,16,0v69.23L183.57,34.45A15.95,15.95,0,0,1,208,47.88Z"/></symbol>
+  <symbol id="i-alea" viewBox="0 0 256 256" fill="currentColor"><path d="M240.49,175.51a12,12,0,0,1,0,17l-24,24a12,12,0,0,1-17-17L203,196h-2.09a76.17,76.17,0,0,1-61.85-31.83L97.38,105.78A52.1,52.1,0,0,0,55.06,84H32a12,12,0,0,1,0-24H55.06a76.17,76.17,0,0,1,61.85,31.83l41.71,58.39A52.1,52.1,0,0,0,200.94,172H203l-3.52-3.51a12,12,0,0,1,17-17Zm-95.62-72.62a12,12,0,0,0,16.93-1.13A52,52,0,0,1,200.94,84H203l-3.52,3.51a12,12,0,0,0,17,17l24-24a12,12,0,0,0,0-17l-24-24a12,12,0,0,0-17,17L203,60h-2.09a76,76,0,0,0-57.2,26A12,12,0,0,0,144.87,102.89Zm-33.74,50.22a12,12,0,0,0-16.93,1.13A52,52,0,0,1,55.06,172H32a12,12,0,0,0,0,24H55.06a76,76,0,0,0,57.2-26A12,12,0,0,0,111.13,153.11Z"/></symbol>
+  <symbol id="i-repeter" viewBox="0 0 256 256" fill="currentColor"><path d="M20,128A76.08,76.08,0,0,1,96,52h99l-3.52-3.51a12,12,0,1,1,17-17l24,24a12,12,0,0,1,0,17l-24,24a12,12,0,0,1-17-17L195,76H96a52.06,52.06,0,0,0-52,52,12,12,0,0,1-24,0Zm204-12a12,12,0,0,0-12,12,52.06,52.06,0,0,1-52,52H61l3.52-3.51a12,12,0,1,0-17-17l-24,24a12,12,0,0,0,0,17l24,24a12,12,0,1,0,17-17L61,204h99a76.08,76.08,0,0,0,76-76A12,12,0,0,0,224,116Z"/></symbol>
+  <symbol id="i-repeter-un" viewBox="0 0 256 256" fill="currentColor"><path d="M20,128A76.08,76.08,0,0,1,96,52h99l-3.52-3.51a12,12,0,1,1,17-17l24,24a12,12,0,0,1,0,17l-24,24a12,12,0,0,1-17-17L195,76H96a52.06,52.06,0,0,0-52,52,12,12,0,0,1-24,0Zm204-12a12,12,0,0,0-12,12,52.06,52.06,0,0,1-52,52H61l3.52-3.51a12,12,0,1,0-17-17l-24,24a12,12,0,0,0,0,17l24,24a12,12,0,1,0,17-17L61,204h99a76.08,76.08,0,0,0,76-76A12,12,0,0,0,224,116Zm-88,48a12,12,0,0,0,12-12V104a12,12,0,0,0-17.36-10.74l-16,8a12,12,0,0,0,9.36,22V152A12,12,0,0,0,136,164Z"/></symbol>
+  <symbol id="i-coeur" viewBox="0 0 256 256" fill="currentColor"><path d="M178,36c-20.09,0-37.92,7.93-50,21.56C115.92,43.93,98.09,36,78,36a66.08,66.08,0,0,0-66,66c0,72.34,105.81,130.14,110.31,132.57a12,12,0,0,0,11.38,0C138.19,232.14,244,174.34,244,102A66.08,66.08,0,0,0,178,36Zm-5.49,142.36A328.69,328.69,0,0,1,128,210.16a328.69,328.69,0,0,1-44.51-31.8C61.82,159.77,36,131.42,36,102A42,42,0,0,1,78,60c17.8,0,32.7,9.4,38.89,24.54a12,12,0,0,0,22.22,0C145.3,69.4,160.2,60,178,60a42,42,0,0,1,42,42C220,131.42,194.18,159.77,172.51,178.36Z"/></symbol>
+  <symbol id="i-coeur-plein" viewBox="0 0 256 256" fill="currentColor"><path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z"/></symbol>
+  <symbol id="i-ajoute" viewBox="0 0 256 256" fill="currentColor"><path d="M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm0,192a84,84,0,1,1,84-84A84.09,84.09,0,0,1,128,212Zm52-84a12,12,0,0,1-12,12H140v28a12,12,0,0,1-24,0V140H88a12,12,0,0,1,0-24h28V88a12,12,0,0,1,24,0v28h28A12,12,0,0,1,180,128Z"/></symbol>
+  <symbol id="i-ajoute-plein" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"/></symbol>
+  <symbol id="i-retirer" viewBox="0 0 256 256" fill="currentColor"><path d="M180,128a12,12,0,0,1-12,12H88a12,12,0,0,1,0-24h80A12,12,0,0,1,180,128Zm56,0A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128Z"/></symbol>
+  <symbol id="i-chercher" viewBox="0 0 256 256" fill="currentColor"><path d="M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z"/></symbol>
+  <symbol id="i-chercher-plein" viewBox="0 0 256 256" fill="currentColor"><path d="M168,112a56,56,0,1,1-56-56A56,56,0,0,1,168,112Zm61.66,117.66a8,8,0,0,1-11.32,0l-50.06-50.07a88,88,0,1,1,11.32-11.31l50.06,50.06A8,8,0,0,1,229.66,229.66ZM112,184a72,72,0,1,0-72-72A72.08,72.08,0,0,0,112,184Z"/></symbol>
+  <symbol id="i-fermer" viewBox="0 0 256 256" fill="currentColor"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></symbol>
+  <symbol id="i-partager" viewBox="0 0 256 256" fill="currentColor"><path d="M220,112v96a20,20,0,0,1-20,20H56a20,20,0,0,1-20-20V112A20,20,0,0,1,56,92H76a12,12,0,0,1,0,24H60v88H196V116H180a12,12,0,0,1,0-24h20A20,20,0,0,1,220,112ZM96.49,72.49,116,53v83a12,12,0,0,0,24,0V53l19.51,19.52a12,12,0,1,0,17-17l-40-40a12,12,0,0,0-17,0l-40,40a12,12,0,1,0,17,17Z"/></symbol>
+  <symbol id="i-lien" viewBox="0 0 256 256" fill="currentColor"><path d="M87.5,151.52l64-64a12,12,0,0,1,17,17l-64,64a12,12,0,0,1-17-17Zm131-114a60.08,60.08,0,0,0-84.87,0L103.51,67.61a12,12,0,0,0,17,17l30.07-30.06a36,36,0,0,1,50.93,50.92L171.4,135.52a12,12,0,1,0,17,17l30.08-30.06A60.09,60.09,0,0,0,218.45,37.55ZM135.52,171.4l-30.07,30.08a36,36,0,0,1-50.92-50.93l30.06-30.07a12,12,0,0,0-17-17L37.55,133.58a60,60,0,0,0,84.88,84.87l30.06-30.07a12,12,0,0,0-17-17Z"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 256 256" fill="currentColor"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></symbol>
+  <symbol id="i-gauche" viewBox="0 0 256 256" fill="currentColor"><path d="M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z"/></symbol>
+  <symbol id="i-droite" viewBox="0 0 256 256" fill="currentColor"><path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"/></symbol>
+  <symbol id="i-bas" viewBox="0 0 256 256" fill="currentColor"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></symbol>
+  <symbol id="i-haut" viewBox="0 0 256 256" fill="currentColor"><path d="M216.49,168.49a12,12,0,0,1-17,0L128,97,56.49,168.49a12,12,0,0,1-17-17l80-80a12,12,0,0,1,17,0l80,80A12,12,0,0,1,216.49,168.49Z"/></symbol>
+  <symbol id="i-fleche-haut" viewBox="0 0 256 256" fill="currentColor"><path d="M208.49,120.49a12,12,0,0,1-17,0L140,69V216a12,12,0,0,1-24,0V69L64.49,120.49a12,12,0,0,1-17-17l72-72a12,12,0,0,1,17,0l72,72A12,12,0,0,1,208.49,120.49Z"/></symbol>
+  <symbol id="i-son" viewBox="0 0 256 256" fill="currentColor"><path d="M157.27,21.22a12,12,0,0,0-12.64,1.31L75.88,76H32A20,20,0,0,0,12,96v64a20,20,0,0,0,20,20H75.88l68.75,53.47A12,12,0,0,0,164,224V32A12,12,0,0,0,157.27,21.22ZM36,100H68v56H36Zm104,99.46L92,162.13V93.87l48-37.33ZM212,128a44,44,0,0,1-11,29.11,12,12,0,1,1-18-15.88,20,20,0,0,0,0-26.43,12,12,0,0,1,18-15.86A43.94,43.94,0,0,1,212,128Zm40,0a83.87,83.87,0,0,1-21.39,56,12,12,0,0,1-17.89-16,60,60,0,0,0,0-80,12,12,0,1,1,17.88-16A83.87,83.87,0,0,1,252,128Z"/></symbol>
+  <symbol id="i-son-bas" viewBox="0 0 256 256" fill="currentColor"><path d="M157.27,21.22a12,12,0,0,0-12.64,1.31L75.88,76H32A20,20,0,0,0,12,96v64a20,20,0,0,0,20,20H75.88l68.75,53.47A12,12,0,0,0,164,224V32A12,12,0,0,0,157.27,21.22ZM36,100H68v56H36Zm104,99.46L92,162.13V93.87l48-37.33ZM212,128a44,44,0,0,1-11,29.11,12,12,0,0,1-18-15.88,20,20,0,0,0,0-26.44,12,12,0,0,1,18-15.85A43.94,43.94,0,0,1,212,128Z"/></symbol>
+  <symbol id="i-muet" viewBox="0 0 256 256" fill="currentColor"><path d="M157.27,21.22a12,12,0,0,0-12.64,1.31L75.88,76H32A20,20,0,0,0,12,96v64a20,20,0,0,0,20,20H75.88l68.75,53.47A12,12,0,0,0,164,224V32A12,12,0,0,0,157.27,21.22ZM36,100H68v56H36Zm104,99.47L92,162.12V93.88l48-37.34Zm108.49-55.95a12,12,0,0,1-17,17L216,145l-15.51,15.52a12,12,0,0,1-17-17L199,128l-15.52-15.51a12,12,0,0,1,17-17L216,111l15.51-15.51a12,12,0,0,1,17,17L233,128Z"/></symbol>
+  <symbol id="i-accueil" viewBox="0 0 256 256" fill="currentColor"><path d="M222.14,105.85l-80-80a20,20,0,0,0-28.28,0l-80,80A19.86,19.86,0,0,0,28,120v96a12,12,0,0,0,12,12h64a12,12,0,0,0,12-12V164h24v52a12,12,0,0,0,12,12h64a12,12,0,0,0,12-12V120A19.86,19.86,0,0,0,222.14,105.85ZM204,204H164V152a12,12,0,0,0-12-12H104a12,12,0,0,0-12,12v52H52V121.65l76-76,76,76Z"/></symbol>
+  <symbol id="i-accueil-plein" viewBox="0 0 256 256" fill="currentColor"><path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/></symbol>
+  <symbol id="i-biblio" viewBox="0 0 256 256" fill="currentColor"><path d="M235.57,193.73,202.38,35.93a20,20,0,0,0-23.76-15.48L131.81,30.51a19.82,19.82,0,0,0-11,6.65A20,20,0,0,0,104,28H56A20,20,0,0,0,36,48V208a20,20,0,0,0,20,20h48a20,20,0,0,0,20-20V90.25l25.62,121.82A20,20,0,0,0,169.15,228a20.27,20.27,0,0,0,4.23-.45l46.81-10.06A20.1,20.1,0,0,0,235.57,193.73ZM148.19,88.65l39-8.38,2.53,12-39,8.38Zm7.46,35.5,39-8.38,9.16,43.58-39,8.38Zm24.06-79.39,2.53,12-39,8.38-2.53-12ZM60,88h40v80H60Zm40-36V64H60V52ZM60,204V192h40v12Zm112.29-.76-2.53-12,39-8.38,2.53,12Z"/></symbol>
+  <symbol id="i-biblio-plein" viewBox="0 0 256 256" fill="currentColor"><path d="M231.65,194.55,198.46,36.75a16,16,0,0,0-19-12.39L132.65,34.42a16.08,16.08,0,0,0-12.3,19l33.19,157.8A16,16,0,0,0,169.16,224a16.25,16.25,0,0,0,3.38-.36l46.81-10.06A16.09,16.09,0,0,0,231.65,194.55ZM136,50.15c0-.06,0-.09,0-.09l46.8-10,3.33,15.87L139.33,66Zm10,47.38-3.35-15.9,46.82-10.06,3.34,15.9Zm70,100.41-46.8,10-3.33-15.87L212.67,182,216,197.85C216,197.91,216,197.94,216,197.94ZM104,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V48A16,16,0,0,0,104,32ZM56,48h48V64H56Zm48,160H56V192h48v16Z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 256 256" fill="currentColor"><path d="M28,64A12,12,0,0,1,40,52H216a12,12,0,0,1,0,24H40A12,12,0,0,1,28,64Zm104,52H40a12,12,0,0,0,0,24h92a12,12,0,0,0,0-24Zm0,64H40a12,12,0,0,0,0,24h92a12,12,0,0,0,0-24Zm120-20a12,12,0,0,1-5.64,10.18l-64,40A12,12,0,0,1,164,200V120a12,12,0,0,1,18.36-10.18l64,40A12,12,0,0,1,252,160Zm-34.64,0L188,141.65v36.7Z"/></symbol>
+  <symbol id="i-file-plus" viewBox="0 0 256 256" fill="currentColor"><path d="M28,64A12,12,0,0,1,40,52H216a12,12,0,0,1,0,24H40A12,12,0,0,1,28,64Zm12,76H156a12,12,0,0,0,0-24H40a12,12,0,0,0,0,24Zm68,40H40a12,12,0,0,0,0,24h68a12,12,0,0,0,0-24Zm143.49-52.55a12,12,0,0,1-14.94,8L212,128.13V192a36,36,0,1,1-24-33.94V112a12,12,0,0,1,15.45-11.49l40,12A12,12,0,0,1,251.49,127.45ZM188,192a12,12,0,1,0-12,12A12,12,0,0,0,188,192Z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 256 256" fill="currentColor"><path d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z"/></symbol>
+  <symbol id="i-panneau" viewBox="0 0 256 256" fill="currentColor"><path d="M168,120a12,12,0,0,1-5.12,9.83l-40,28A12,12,0,0,1,104,148V92a12,12,0,0,1,18.88-9.83l40,28A12,12,0,0,1,168,120Zm68-56V176a28,28,0,0,1-28,28H48a28,28,0,0,1-28-28V64A28,28,0,0,1,48,36H208A28,28,0,0,1,236,64Zm-24,0a4,4,0,0,0-4-4H48a4,4,0,0,0-4,4V176a4,4,0,0,0,4,4H208a4,4,0,0,0,4-4ZM160,216H96a12,12,0,0,0,0,24h64a12,12,0,0,0,0-24Z"/></symbol>
+  <symbol id="i-ecran" viewBox="0 0 256 256" fill="currentColor"><path d="M220,48V96a12,12,0,0,1-24,0V77l-39.51,39.52a12,12,0,0,1-17-17L179,60H160a12,12,0,0,1,0-24h48A12,12,0,0,1,220,48ZM99.51,139.51,60,179V160a12,12,0,0,0-24,0v48a12,12,0,0,0,12,12H96a12,12,0,0,0,0-24H77l39.52-39.51a12,12,0,0,0-17-17Z"/></symbol>
+  <symbol id="i-reduire-ecran" viewBox="0 0 256 256" fill="currentColor"><path d="M216.49,56.48,177,96h19a12,12,0,0,1,0,24H148a12,12,0,0,1-12-12V60a12,12,0,0,1,24,0V79l39.51-39.52a12,12,0,0,1,17,17ZM108,136H60a12,12,0,0,0,0,24H79L39.51,199.51a12,12,0,0,0,17,17L96,177v19a12,12,0,0,0,24,0V148A12,12,0,0,0,108,136Z"/></symbol>
+  <symbol id="i-horloge" viewBox="0 0 256 256" fill="currentColor"><path d="M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm0,192a84,84,0,1,1,84-84A84.09,84.09,0,0,1,128,212Zm68-84a12,12,0,0,1-12,12H128a12,12,0,0,1-12-12V72a12,12,0,0,1,24,0v44h44A12,12,0,0,1,196,128Z"/></symbol>
+  <symbol id="i-corbeille" viewBox="0 0 256 256" fill="currentColor"><path d="M216,48H180V36A28,28,0,0,0,152,8H104A28,28,0,0,0,76,36V48H40a12,12,0,0,0,0,24h4V208a20,20,0,0,0,20,20H192a20,20,0,0,0,20-20V72h4a12,12,0,0,0,0-24ZM100,36a4,4,0,0,1,4-4h48a4,4,0,0,1,4,4V48H100Zm88,168H68V72H188ZM116,104v64a12,12,0,0,1-24,0V104a12,12,0,0,1,24,0Zm48,0v64a12,12,0,0,1-24,0V104a12,12,0,0,1,24,0Z"/></symbol>
+  <symbol id="i-crayon" viewBox="0 0 256 256" fill="currentColor"><path d="M230.14,70.54,185.46,25.85a20,20,0,0,0-28.29,0L33.86,149.17A19.85,19.85,0,0,0,28,163.31V208a20,20,0,0,0,20,20H92.69a19.86,19.86,0,0,0,14.14-5.86L230.14,98.82a20,20,0,0,0,0-28.28ZM91,204H52V165l84-84,39,39ZM192,103,153,64l18.34-18.34,39,39Z"/></symbol>
+  <symbol id="i-note" viewBox="0 0 256 256" fill="currentColor"><path d="M215.38,14.54a12,12,0,0,0-10.29-2.18l-128,32A12,12,0,0,0,68,56V159.35A40,40,0,1,0,92,196V113.37l104-26v40A40,40,0,1,0,220,164V24A12,12,0,0,0,215.38,14.54ZM52,212a16,16,0,1,1,16-16A16,16,0,0,1,52,212ZM92,88.63V65.37l104-26V62.63ZM180,180a16,16,0,1,1,16-16A16,16,0,0,1,180,180Z"/></symbol>
+  <symbol id="i-disque" viewBox="0 0 256 256" fill="currentColor"><path d="M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm42.32,96a44,44,0,0,0-3.91-9.44l28.84-28.84A83.55,83.55,0,0,1,211.13,116ZM148,128a20,20,0,1,1-20-20A20,20,0,0,1,148,128Zm-20,84A84,84,0,1,1,178.28,60.75L149.43,89.59A44,44,0,1,0,170.32,140h40.81A84.12,84.12,0,0,1,128,212Z"/></symbol>
+  <symbol id="i-tri" viewBox="0 0 256 256" fill="currentColor"><path d="M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128ZM40,76H216a12,12,0,0,0,0-24H40a12,12,0,0,0,0,24ZM216,180H40a12,12,0,0,0,0,24H216a12,12,0,0,0,0-24Z"/></symbol>
+  <symbol id="i-compact" viewBox="0 0 256 256" fill="currentColor"><path d="M84,64A12,12,0,0,1,96,52H216a12,12,0,0,1,0,24H96A12,12,0,0,1,84,64Zm132,52H96a12,12,0,0,0,0,24H216a12,12,0,0,0,0-24Zm0,64H96a12,12,0,0,0,0,24H216a12,12,0,0,0,0-24ZM56,52H40a12,12,0,0,0,0,24H56a12,12,0,0,0,0-24Zm0,64H40a12,12,0,0,0,0,24H56a12,12,0,0,0,0-24Zm0,64H40a12,12,0,0,0,0,24H56a12,12,0,0,0,0-24Z"/></symbol>
+  <symbol id="i-points" viewBox="0 0 256 256" fill="currentColor"><path d="M144,128a16,16,0,1,1-16-16A16,16,0,0,1,144,128ZM60,112a16,16,0,1,0,16,16A16,16,0,0,0,60,112Zm136,0a16,16,0,1,0,16,16A16,16,0,0,0,196,112Z"/></symbol>
+  <symbol id="i-attrape" viewBox="0 0 256 256" fill="currentColor"><path d="M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128ZM40,76H216a12,12,0,0,0,0-24H40a12,12,0,0,0,0,24ZM216,180H40a12,12,0,0,0,0,24H216a12,12,0,0,0,0-24Z"/></symbol>
+  <symbol id="i-colonne" viewBox="0 0 256 256" fill="currentColor"><path d="M216,36H40A20,20,0,0,0,20,56V200a20,20,0,0,0,20,20H216a20,20,0,0,0,20-20V56A20,20,0,0,0,216,36ZM44,60H76V196H44ZM212,196H100V60H212Z"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 256 256" fill="currentColor"><path d="M225.6,62.64l-88-48.17a19.91,19.91,0,0,0-19.2,0l-88,48.17A20,20,0,0,0,20,80.19v95.62a20,20,0,0,0,10.4,17.55l88,48.17a19.89,19.89,0,0,0,19.2,0l88-48.17A20,20,0,0,0,236,175.81V80.19A20,20,0,0,0,225.6,62.64ZM128,36.57,200,76,128,115.4,56,76ZM44,96.79l72,39.4v76.67L44,173.44Zm96,116.07V136.19l72-39.4v76.65Z"/></symbol>
+  <symbol id="i-parcourir" viewBox="0 0 256 256" fill="currentColor"><path d="M100,36H56A20,20,0,0,0,36,56v44a20,20,0,0,0,20,20h44a20,20,0,0,0,20-20V56A20,20,0,0,0,100,36ZM96,96H60V60H96ZM200,36H156a20,20,0,0,0-20,20v44a20,20,0,0,0,20,20h44a20,20,0,0,0,20-20V56A20,20,0,0,0,200,36Zm-4,60H160V60h36Zm-96,40H56a20,20,0,0,0-20,20v44a20,20,0,0,0,20,20h44a20,20,0,0,0,20-20V156A20,20,0,0,0,100,136Zm-4,60H60V160H96Zm104-60H156a20,20,0,0,0-20,20v44a20,20,0,0,0,20,20h44a20,20,0,0,0,20-20V156A20,20,0,0,0,200,136Zm-4,60H160V160h36Z"/></symbol>
+  <symbol id="i-parcourir-plein" viewBox="0 0 256 256" fill="currentColor"><path d="M120,56v48a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40h48A16,16,0,0,1,120,56Zm80-16H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm-96,96H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm96,0H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Z"/></symbol>
+  <symbol id="i-personne" viewBox="0 0 256 256" fill="currentColor"><path d="M234.38,210a123.36,123.36,0,0,0-60.78-53.23,76,76,0,1,0-91.2,0A123.36,123.36,0,0,0,21.62,210a12,12,0,1,0,20.77,12c18.12-31.32,50.12-50,85.61-50s67.49,18.69,85.61,50a12,12,0,0,0,20.77-12ZM76,96a52,52,0,1,1,52,52A52.06,52.06,0,0,1,76,96Z"/></symbol>
+  <symbol id="i-epingle" viewBox="0 0 256 256" fill="currentColor"><path d="M235.33,104l-53.47,53.65c4.56,12.67,6.45,33.89-13.19,60A15.93,15.93,0,0,1,157,224c-.38,0-.75,0-1.13,0a16,16,0,0,1-11.32-4.69L96.29,171,53.66,213.66a8,8,0,0,1-11.32-11.32L85,159.71l-48.3-48.3A16,16,0,0,1,38,87.63c25.42-20.51,49.75-16.48,60.4-13.14L152,20.7a16,16,0,0,1,22.63,0l60.69,60.68A16,16,0,0,1,235.33,104Z"/></symbol>
 </svg>
 
-<canvas id="lumiere" aria-hidden="true"></canvas>
 <a class="saut" href="#vues">Aller au contenu</a>
 
 <div id="app">
-  <div class="gauche" id="gauche">
-    <nav class="bloc nav" aria-label="Navigation">
+  <header class="tete" id="tete">
+    <p class="page-titre tete-titre"><a class="logo-page" href="#/artiste" aria-label="ZELYVARO"><svg aria-hidden="true"><use href="#i-logo"/></svg></a>Rechercher</p>
+    <div class="tete-gauche">
       <a class="marque" href="#/" aria-label="ZelyMusic, accueil"><svg class="logo-vif" viewBox="0 0 28 28" aria-hidden="true"><g data-b="0" style="--k:0"><path clip-path="url(#z0)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g><g data-b="1" style="--k:1"><path clip-path="url(#z1)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g><g data-b="2" style="--k:2"><path clip-path="url(#z2)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g><g data-b="3" style="--k:3"><path clip-path="url(#z3)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g><g data-b="4" style="--k:4"><path clip-path="url(#z4)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g><g data-b="5" style="--k:5"><path clip-path="url(#z5)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g><g data-b="6" style="--k:6"><path clip-path="url(#z6)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g></svg><span>ZelyMusic</span></a>
-      <a class="nav-lien" href="#/" data-page="accueil" data-bulle-reduite="Accueil"><svg aria-hidden="true"><use href="#i-accueil"/></svg><svg class="rempli" aria-hidden="true"><use href="#i-accueil-plein"/></svg><span>Accueil</span></a>
-      <a class="nav-lien" href="#/recherche" data-page="recherche" data-bulle-reduite="Rechercher"><svg aria-hidden="true"><use href="#i-chercher"/></svg><span>Rechercher</span></a>
-    </nav>
+      <button type="button" class="rond" id="reculer" aria-label="Page précédente" data-recule><svg aria-hidden="true"><use href="#i-gauche"/></svg></button>
+      <button type="button" class="rond" id="avancer" aria-label="Page suivante"><svg aria-hidden="true"><use href="#i-droite"/></svg></button>
+    </div>
+    <div class="tete-milieu">
+      <a class="tete-accueil" href="#/" data-page="accueil" aria-label="Accueil" data-bulle="Accueil"><svg aria-hidden="true"><use href="#i-accueil"/></svg><svg class="rempli" aria-hidden="true"><use href="#i-accueil-plein"/></svg></a>
+      <div class="champ" id="champ">
+        <label for="recherche" aria-hidden="true" data-bulle="Rechercher"><svg aria-hidden="true"><use href="#i-chercher"/></svg></label>
+        <input type="search" id="recherche" placeholder="Que veux-tu écouter ?" aria-label="Rechercher un titre, un genre, une playlist" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <kbd>Ctrl K</kbd>
+        <button type="button" class="rond" id="effacer" aria-label="Effacer" hidden><svg aria-hidden="true"><use href="#i-fermer"/></svg></button>
+        <a class="champ-parcourir" href="#/recherche" data-page="recherche" aria-label="Parcourir" data-bulle="Parcourir"><svg aria-hidden="true"><use href="#i-parcourir"/></svg><svg class="rempli" aria-hidden="true"><use href="#i-parcourir-plein"/></svg></a>
+      </div>
+    </div>
+    <div class="tete-droite">
+      <a class="haut-artiste" href="#/artiste" data-page="artiste" aria-label="ZELYVARO" data-bulle="ZELYVARO"><span><svg aria-hidden="true"><use href="#i-logo"/></svg></span></a>
+    </div>
+  </header>
+
+  <div class="gauche" id="gauche">
     <section class="bloc biblio" aria-label="Bibliothèque">
       <div class="biblio-tete">
-        <button type="button" class="nav-lien" id="reduire" aria-expanded="true"><svg aria-hidden="true"><use href="#i-biblio"/></svg><span>Bibliothèque</span></button>
-        <button type="button" class="rond" id="creer" aria-label="Créer une playlist"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+        <button type="button" class="biblio-nom" id="reduire" aria-expanded="true"><svg aria-hidden="true"><use href="#i-colonne"/></svg><span>Bibliothèque</span></button>
+        <button type="button" class="creer" id="creer" aria-label="Créer une playlist" data-bulle="Créer une playlist"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Créer</span></button>
       </div>
       <div id="biblio-puces"></div>
       <div class="biblio-defile" id="biblio-defile"></div>
@@ -82,11 +114,8 @@
   <main class="centre bloc" id="centre">
     <header class="haut" id="haut">
       <div class="haut-fond"></div>
-      <button type="button" class="rond" id="reculer" aria-label="Page précédente"><svg aria-hidden="true"><use href="#i-gauche"/></svg></button>
-      <button type="button" class="rond" id="avancer" aria-label="Page suivante"><svg aria-hidden="true"><use href="#i-droite"/></svg></button>
-      <label class="champ" id="champ"><svg aria-hidden="true"><use href="#i-chercher"/></svg><input type="search" id="recherche" placeholder="Que veux-tu écouter ?" aria-label="Rechercher un titre, un genre, une playlist" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" class="rond" id="effacer" aria-label="Effacer" hidden><svg aria-hidden="true"><use href="#i-fermer"/></svg></button></label>
+      <button type="button" class="rond" id="retour" aria-label="Page précédente" data-recule><svg aria-hidden="true"><use href="#i-gauche"/></svg></button>
       <div class="haut-nom" id="haut-nom"></div>
-      <a class="haut-artiste" href="#/artiste" aria-label="ZELYVARO" data-bulle="ZELYVARO"><svg aria-hidden="true"><use href="#i-logo"/></svg></a>
     </header>
     <div id="vues"></div>
     <div class="ascenseur" id="ascenseur" aria-hidden="true"></div>
@@ -96,62 +125,63 @@
 
   <footer class="barre" id="barre" aria-label="Lecteur">
     <div class="barre-gauche">
-      <button type="button" class="barre-image" id="barre-image" aria-label="Ouvrir le lecteur plein écran" data-touche="F"></button>
+      <button type="button" class="barre-image" id="barre-image" aria-label="Ouvrir le lecteur plein écran"></button>
       <div class="barre-textes"><a class="ligne-texte" id="barre-titre" href="#/"></a><a class="ligne-texte par" id="barre-par" href="#/artiste"></a></div>
-      <button type="button" class="rond coeur" id="barre-coeur" data-aimer="-1" aria-pressed="false" aria-label="Ajouter aux titres aimés" data-touche="L"><svg aria-hidden="true"><use href="#i-coeur"/></svg><svg class="rempli" aria-hidden="true"><use href="#i-coeur-plein"/></svg></button>
+      <button type="button" class="rond coeur" id="barre-coeur" data-aimer="-1" aria-pressed="false" aria-label="Ajouter aux titres aimés"><svg aria-hidden="true"><use href="#i-ajoute"/></svg><svg class="rempli" aria-hidden="true"><use href="#i-ajoute-plein"/></svg></button>
     </div>
     <div class="barre-milieu">
       <div class="commandes">
         <button type="button" class="rond mode" data-mode="alea" aria-label="Lecture aléatoire" aria-pressed="false" data-touche="S"><svg aria-hidden="true"><use href="#i-alea"/></svg></button>
         <button type="button" class="rond passe" data-va="-1" aria-label="Précédent" data-touche="Ctrl ←"><svg aria-hidden="true"><use href="#i-precedent"/></svg></button>
-        <button type="button" class="jouer blanc" id="barre-lire" data-lecture aria-label="Lire" data-touche="Espace"><span class="onde-son"></span><span class="disque"></span><span class="glyphe"></span></button>
+        <button type="button" class="jouer blanc" id="barre-lire" data-lecture aria-label="Lire" data-touche="Espace"><span class="disque"></span><span class="glyphe"></span></button>
         <button type="button" class="rond passe" data-va="1" aria-label="Suivant" data-touche="Ctrl →"><svg aria-hidden="true"><use href="#i-suivant"/></svg></button>
-        <button type="button" class="rond mode" data-mode="repeter" aria-label="Répéter" aria-pressed="false" data-touche="R"><svg aria-hidden="true"><use href="#i-repeter"/></svg><b></b></button>
+        <button type="button" class="rond mode" data-mode="repeter" aria-label="Répéter" aria-pressed="false" data-touche="R"><svg aria-hidden="true"><use href="#i-repeter"/></svg></button>
       </div>
       <div class="avance"><time id="ecoule">0:00</time><div id="barre-onde"></div><time id="total">0:00</time></div>
     </div>
     <div class="barre-droite">
       <button type="button" class="rond" id="voir-encours" aria-label="En cours de lecture" aria-pressed="false"><svg aria-hidden="true"><use href="#i-panneau"/></svg></button>
       <button type="button" class="rond" id="voir-file" aria-label="File d’attente" aria-pressed="false" data-touche="Q"><svg aria-hidden="true"><use href="#i-file"/></svg></button>
-      <div class="volume" id="bloc-volume"><button type="button" class="rond" id="muet" aria-label="Couper le son" aria-pressed="false" data-touche="M"><svg aria-hidden="true"><use href="#i-son"/></svg></button><input type="range" id="volume" min="0" max="100" value="80" aria-label="Volume"></div>
+      <div class="volume" id="bloc-volume"><button type="button" class="rond" id="muet" aria-label="Couper le son" aria-pressed="false" data-touche="M"><svg aria-hidden="true"><use href="#i-son"/></svg></button><div class="reglette"><i></i><b></b><input type="range" id="volume" min="0" max="100" value="80" aria-label="Volume"></div></div>
       <button type="button" class="rond" id="voir-plein" aria-label="Plein écran" data-touche="F"><svg aria-hidden="true"><use href="#i-ecran"/></svg></button>
     </div>
   </footer>
 
   <div class="mini" id="mini">
     <button type="button" class="mini-ouvrir" id="mini-ouvrir" aria-label="Ouvrir le lecteur"><span class="mini-image" id="mini-image"></span><span class="mini-textes"><span class="ligne-texte" id="mini-titre"></span><span class="par" id="mini-par"></span></span></button>
-    <button type="button" class="rond coeur" id="mini-coeur" data-aimer="-1" aria-pressed="false" aria-label="Ajouter aux titres aimés" data-touche="L"><svg aria-hidden="true"><use href="#i-coeur"/></svg><svg class="rempli" aria-hidden="true"><use href="#i-coeur-plein"/></svg></button>
-    <button type="button" class="jouer nu" id="mini-lire" data-lecture aria-label="Lire" data-touche="Espace"><span class="onde-son"></span><span class="disque"></span><span class="glyphe"></span></button>
-    <i class="mini-avance" id="mini-avance"></i>
+    <button type="button" class="rond coeur" id="mini-coeur" data-aimer="-1" aria-pressed="false" aria-label="Ajouter aux titres aimés"><svg aria-hidden="true"><use href="#i-ajoute"/></svg><svg class="rempli" aria-hidden="true"><use href="#i-ajoute-plein"/></svg></button>
+    <button type="button" class="jouer nu" id="mini-lire" data-lecture aria-label="Lire"><span class="glyphe"></span></button>
+    <span class="mini-piste"><i class="mini-avance" id="mini-avance"></i></span>
   </div>
   <nav class="onglets" id="onglets" aria-label="Navigation">
     <a href="#/" data-page="accueil"><svg aria-hidden="true"><use href="#i-accueil"/></svg><svg class="rempli" aria-hidden="true"><use href="#i-accueil-plein"/></svg><span>Accueil</span></a>
     <a href="#/recherche" data-page="recherche"><svg aria-hidden="true"><use href="#i-chercher"/></svg><span>Rechercher</span></a>
-    <a href="#/bibliotheque" data-page="bibliotheque"><svg aria-hidden="true"><use href="#i-biblio"/></svg><span>Bibliothèque</span></a>
+    <a href="#/bibliotheque" data-page="bibliotheque"><svg aria-hidden="true"><use href="#i-biblio"/></svg><svg class="rempli" aria-hidden="true"><use href="#i-biblio-plein"/></svg><span>Bibliothèque</span></a>
+    <button type="button" id="creer-tel"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Créer</span></button>
   </nav>
 </div>
 
 <section class="plein" id="plein" aria-label="Lecteur plein écran" inert>
   <canvas id="toile" aria-hidden="true"></canvas>
-  <img class="secours" id="plein-secours" alt="">
   <div class="plein-haut">
     <button type="button" class="rond" id="plein-fermer" aria-label="Fermer" data-touche="Échap"><svg aria-hidden="true"><use href="#i-bas"/></svg></button>
-    <p id="plein-contexte"></p>
-    <button type="button" class="rond" id="plein-ecran" aria-label="Plein écran"><svg aria-hidden="true"><use href="#i-ecran"/></svg></button>
+    <p><small id="plein-type"></small><span id="plein-contexte"></span></p>
+    <button type="button" class="rond" id="plein-menu" aria-label="Options"><svg aria-hidden="true"><use href="#i-points"/></svg></button>
   </div>
+  <div class="plein-scene" id="plein-scene"><div class="plein-piste" id="plein-piste"></div></div>
   <div class="plein-bas" id="plein-bas">
-    <div class="plein-titres"><div><h2 id="plein-titre"></h2><p id="plein-infos"></p></div><button type="button" class="rond coeur" id="plein-coeur" data-aimer="-1" aria-pressed="false" aria-label="Ajouter aux titres aimés" data-touche="L"><svg aria-hidden="true"><use href="#i-coeur"/></svg><svg class="rempli" aria-hidden="true"><use href="#i-coeur-plein"/></svg></button></div>
+    <div class="plein-titres"><div><h2 class="ligne-texte" id="plein-titre"></h2><a class="ligne-texte par" id="plein-infos" href="#/artiste"></a></div><button type="button" class="rond coeur" id="plein-coeur" data-aimer="-1" aria-pressed="false" aria-label="Ajouter aux titres aimés"><svg aria-hidden="true"><use href="#i-ajoute"/></svg><svg class="rempli" aria-hidden="true"><use href="#i-ajoute-plein"/></svg></button></div>
     <div class="avance"><time id="plein-ecoule">0:00</time><div id="plein-onde"></div><time id="plein-total">0:00</time></div>
     <div class="plein-rang">
-      <button type="button" class="rond" id="plein-partager" aria-label="Partager"><svg aria-hidden="true"><use href="#i-partager"/></svg></button>
+      <button type="button" class="rond" id="plein-3d" aria-label="Scène 3D" aria-pressed="false"><svg aria-hidden="true"><use href="#i-cube"/></svg></button>
       <div class="commandes">
         <button type="button" class="rond mode" data-mode="alea" aria-label="Lecture aléatoire" aria-pressed="false" data-touche="S"><svg aria-hidden="true"><use href="#i-alea"/></svg></button>
         <button type="button" class="rond passe" data-va="-1" aria-label="Précédent" data-touche="Ctrl ←"><svg aria-hidden="true"><use href="#i-precedent"/></svg></button>
-        <button type="button" class="jouer blanc" id="plein-lire" data-lecture aria-label="Lire" data-touche="Espace"><span class="onde-son"></span><span class="disque"></span><span class="glyphe"></span></button>
+        <button type="button" class="jouer blanc" id="plein-lire" data-lecture aria-label="Lire" data-touche="Espace"><span class="disque"></span><span class="glyphe"></span></button>
         <button type="button" class="rond passe" data-va="1" aria-label="Suivant" data-touche="Ctrl →"><svg aria-hidden="true"><use href="#i-suivant"/></svg></button>
-        <button type="button" class="rond mode" data-mode="repeter" aria-label="Répéter" aria-pressed="false" data-touche="R"><svg aria-hidden="true"><use href="#i-repeter"/></svg><b></b></button>
+        <button type="button" class="rond mode" data-mode="repeter" aria-label="Répéter" aria-pressed="false" data-touche="R"><svg aria-hidden="true"><use href="#i-repeter"/></svg></button>
       </div>
-      <button type="button" class="rond" id="plein-file" aria-label="File d’attente"><svg aria-hidden="true"><use href="#i-file"/></svg></button>
+      <div class="plein-fin"><button type="button" class="rond" id="plein-partager" aria-label="Partager"><svg aria-hidden="true"><use href="#i-partager"/></svg></button><button type="button" class="rond" id="plein-file" aria-label="File d’attente"><svg aria-hidden="true"><use href="#i-file"/></svg></button><button type="button" class="rond" id="plein-ecran" aria-label="Plein écran"><svg aria-hidden="true"><use href="#i-ecran"/></svg></button></div>
     </div>
   </div>
 </section>

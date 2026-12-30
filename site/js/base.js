@@ -44,5 +44,11 @@ export const minutes = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).
 export const dureeLongue = s => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; };
 export const combien = n => `${n} titre${n > 1 ? 's' : ''}`;
 export const nu = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'\-,.&]/g, ' ').toLowerCase().replace(/\s+/g, ' ').trim();
+/** Même couleur, assez profonde pour porter du texte blanc. */
+export function fonce(hex, L = .3) {
+  const [r, v, b] = [1, 3, 5].map(k => parseInt(hex.slice(k, k + 2), 16) / 255), M = Math.max(r, v, b), m = Math.min(r, v, b), d = M - m, l = (M + m) / 2;
+  const h = !d ? 0 : M === r ? ((v - b) / d + 6) % 6 : M === v ? (b - r) / d + 2 : (r - v) / d + 4, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  return `hsl(${Math.round(h * 60)} ${Math.round(Math.min(.72, s < .12 ? s : Math.max(.5, s)) * 100)}% ${Math.round(Math.min(l, L) * 100)}%)`;
+}
 export const borne = (v, a, b) => Math.min(b, Math.max(a, v));
 export const melange = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
