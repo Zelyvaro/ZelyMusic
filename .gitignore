@@ -4,6 +4,7 @@ CLAUDE.md
 # Outils de préparation, gardés sur le PC
 titres.json
 preparer.py
+listes.py
 essayer.py
 *.bat
 pochettes/

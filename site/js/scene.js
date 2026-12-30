@@ -1,8 +1,10 @@
 // Scène WebGL2 : le relief du titre (une rangée de barres = 80 ms de musique) arrive de l'horizon
-// et passe sous la pochette à l'instant exact où on l'entend. Aucune dépendance.
+// et passe sous la pochette à l'instant exact où on l'entend. Le carrousel, c'est la file d'attente.
+import { calme } from './base.js';
+import { relief } from './pouls.js';
+
 const COLS = 47, PASSE = 16, FUTUR = 84, ROWS = PASSE + FUTUR, DZ = 0.25, IMG = 2, BANDES = 16, IPS = 25;
 const FOV = 40 * Math.PI / 180, HAUT = 1.78, TAILLE = 1.72, SEG = 20;
-const calme = matchMedia('(prefers-reduced-motion: reduce)');
 
 const VS_FOND = `#version 300 es
 out vec2 p;
@@ -25,6 +27,8 @@ void main(){
     float voile = pow(fb(vec2(q.x * 1.7 + w * 1.6 - uT * .03, uT * .05)), 2.6) * exp(-h * .9);
     c += uC * voile * (1.5 + 2.2 * uM) + uC * .35 * w * w;
   } else c *= mix(1., .5, smoothstep(0., .8, -h));
+  // Le ciel retombe dans le noir : seule la ligne d'horizon et les voiles éclairent
+  c *= h > 0. ? mix(.92, .16, smoothstep(0., .85, h)) + .10 * uB : .8;
   c += (r(gl_FragCoord.xy + fract(uT)) - .5) / 110.;
   o = vec4(c, 1);
 }`;
@@ -56,7 +60,7 @@ void main(){
   float e = clamp(vH * 1.1, 0., 1.);
   vec3 c = uC * (.13 + .52 * f) * (.55 + .45 * vY) + vif * e * f * .72;
   c += mix(vif, vec3(1), .65) * vNow * f * clamp(vH * 1.6 + .06, 0., 1.);
-  vec3 loin = uC * 1.25 * (.72 + .5 * uB) * (.55 + .45 * exp(-vX * vX * .012));
+  vec3 loin = uC * 1.02 * (.72 + .5 * uB) * (.55 + .45 * exp(-vX * vX * .012));
   o = vec4(mix(c, loin, smoothstep(7., 20., vD) * .94), 1);
 }`;
 
@@ -103,7 +107,8 @@ function programme(gl, vs, fs) {
 }
 
 const norm = v => { const l = Math.hypot(...v); return v.map(k => k / l); };
-const rvb = h => [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255) ** 1.25 * 1.18);
+const VIOLET = [.42, .17, .86];
+const rvb = h => [1, 3, 5].map((i, k) => ((parseInt(h.slice(i, i + 2), 16) / 255) ** 1.25 * 1.18) * .36 + VIOLET[k] * .64);
 const doux = t => 1 - 2 ** (-10 * Math.min(1, Math.max(0, t)));
 const borne = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -119,10 +124,11 @@ function vueProjection(o, vise, a) {
   return M;
 }
 
-export function creerScene(canvas, titres, { choisir, activer, image }) {
+export function creerScene(canvas, titres, { image, choisir, activer, survoler, vertical }) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return null;
-  const N = titres.length;
+  let liste = [], N = 1;
+  const T = c => titres[liste[c].i];
   let fond, barre, poch;
   try {
     fond = programme(gl, VS_FOND, FS_FOND);
@@ -157,7 +163,7 @@ export function creerScene(canvas, titres, { choisir, activer, image }) {
   gl.bindVertexArray(null);
 
   // Textures : la vignette d'abord, puis la pleine résolution près du centre
-  const tex = titres.map(() => ({ t: null, niveau: 0, vu: 0 }));
+  const tex = titres.map(() => ({ t: null, niveau: 0, vu: 0, attend: [] }));
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
   function charger(i, niveau) {
     const x = tex[i];
@@ -178,18 +184,11 @@ export function creerScene(canvas, titres, { choisir, activer, image }) {
       if (x.t) gl.deleteTexture(x.t);
       x.t = t;
       x.vu ||= performance.now();
+      for (const f of x.attend.splice(0)) f();
+      reveiller();
     }).catch(() => { x.niveau = Math.min(x.niveau, niveau - 1); });
   }
 
-  const reliefs = new Map();
-  function relief(i) {
-    if (!reliefs.has(i)) {
-      reliefs.set(i, null);
-      fetch(`relief/${titres[i].id}.bin`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
-        .then(b => reliefs.set(i, new Uint8Array(b))).catch(() => setTimeout(() => reliefs.delete(i), 5000));
-    }
-    return reliefs.get(i);
-  }
   function remplir(d, base) {
     const nb = d ? d.length / BANDES : 0;
     for (let l = 0; l < ROWS; l++) {
@@ -209,22 +208,23 @@ export function creerScene(canvas, titres, { choisir, activer, image }) {
 
   const bandes = new Float32Array(BANDES), abonnes = [], survol = { i: -1 };
   let pos = 0, vit = 0, but = 0, focus = 0, tenu = null, L = 1, H = 1, qualite = 1, VP = null, visible = true, enMarche = false;
-  let coul = rvb(titres[0].couleur), amp = 0, affiche = -1, baseVue = NaN, derive = 0, basses = 0, aigus = 0, onde = -1, avant = 0, lent = 16, essai = null, fige = false;
-  let souris = [0, 0], cam = [0, 0], source = { i: -1, temps: () => 0, joue: false };
+  let coul = [...VIOLET], amp = 0, affiche = -1, baseVue = NaN, derive = 0, basses = 0, aigus = 0, onde = -1, avant = 0, lent = 16, essai = null, fige = false;
+  let souris = [0, 0], cam = [0, 0], source = { u: -1, temps: () => 0, joue: false }, centreVu = 1, entree = -1e9;
   const debut = performance.now();
   const mod = i => ((i % N) + N) % N;
   const ecart = i => { const d = mod(i - pos); return d > N / 2 ? d - N : d; };
 
   function place(i, t) {
     const d = ecart(i), a = Math.abs(d), s = Math.sign(d), serre = L / H < .8 ? .8 : 1;
-    const e = calme.matches ? 1 : doux((t - debut - 150 - Math.min(a, 8) * 70) / 1300);
+    // À l'ouverture, les voisines sortent de derrière la pochette du centre
+    const e = calme.matches || a < .5 ? 1 : doux((t - entree - 260 - Math.min(a, 8) * 60) / 1200);
     const m = Math.min(a, 1), r = Math.max(a - 1, 0);
     return {
       a,
       x: s * (m * 1.6 + r * .86) * serre * e,
-      y: HAUT - m * .1 - (1 - e) * 3.2 + (calme.matches ? 0 : Math.sin(t / 1700 + i) * .018),
+      y: HAUT - m * .1 + (calme.matches ? 0 : Math.sin(t / 1700 + i) * .018),
       z: .15 - m * 1.25 - r * .42,
-      ry: -s * m * 1.02 * e + (1 - e) * 2.4,
+      ry: -s * m * 1.02 * e,
       taille: TAILLE * (1 - m * .1),
       o: borne(7.2 - a, 0, 1) * Math.min(1, e * 1.6),
     };
@@ -237,7 +237,7 @@ export function creerScene(canvas, titres, { choisir, activer, image }) {
   function sous(x, y) {
     if (!VP) return -1;
     const t = performance.now();
-    const proches = titres.map((_, i) => ({ i, q: place(i, t) })).filter(k => k.q.a < 6).sort((a, b) => a.q.a - b.q.a);
+    const proches = liste.map((_, i) => ({ i, q: place(i, t) })).filter(k => k.q.a < 6).sort((a, b) => a.q.a - b.q.a);
     for (const { i, q } of proches) {
       const c = Math.cos(q.ry), s = Math.sin(q.ry), h = q.taille / 2;
       const pts = [-h, h].flatMap(u => [-h, h].map(v => versEcran([q.x + u * c, q.y + v, q.z - u * s])));
@@ -249,15 +249,16 @@ export function creerScene(canvas, titres, { choisir, activer, image }) {
   function aller(i, prevenir = true) {
     i = mod(i);
     but = Math.round(pos + ecart(i));
-    if (focus !== i) { focus = i; if (prevenir) choisir(i); }
+    if (focus !== i) { focus = i; if (prevenir) survoler?.(liste[i]); }
     reveiller();
   }
 
   // Glisser, molette horizontale, clic
-  const pas = () => Math.min(L * .24, 330);
+  const etroit = () => L < 700;
+  const pas = () => etroit() ? L * .55 : Math.min(L * .24, 330);
   canvas.addEventListener('pointerdown', e => {
     if (e.button) return;
-    tenu = { x: e.clientX, lx: e.clientX, p: pos, dx: 0, v: 0 };
+    tenu = { x: e.clientX, y: e.clientY, lx: e.clientX, p: pos, dx: 0, v: 0, axe: null, t: e.timeStamp };
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', e => {
@@ -268,6 +269,9 @@ export function creerScene(canvas, titres, { choisir, activer, image }) {
       canvas.style.cursor = survol.i >= 0 ? 'pointer' : 'grab';
       return;
     }
+    const dy = e.clientY - tenu.y;
+    if (!tenu.axe && Math.hypot(e.clientX - tenu.x, dy) > 7) tenu.axe = e.pointerType !== 'mouse' && Math.abs(dy) > Math.abs(e.clientX - tenu.x) ? 'y' : 'x';
+    if (tenu.axe === 'y') { vertical?.bouge(Math.max(0, dy)); return; }
     tenu.dx = e.clientX - tenu.x;
     tenu.v = tenu.v * .7 + (e.clientX - tenu.lx) * .3;
     tenu.lx = e.clientX;
@@ -275,7 +279,7 @@ export function creerScene(canvas, titres, { choisir, activer, image }) {
       canvas.style.cursor = 'grabbing';
       but = tenu.p - tenu.dx / pas();
       const f = mod(Math.round(but));
-      if (f !== focus) { focus = f; choisir(f); }
+      if (f !== focus) { focus = f; survoler?.(liste[f]); }
     }
   });
   const lacher = e => {
@@ -283,10 +287,11 @@ export function creerScene(canvas, titres, { choisir, activer, image }) {
     const k = tenu;
     tenu = null;
     canvas.style.cursor = 'grab';
-    if (Math.abs(k.dx) > 6) { aller(Math.round(but - borne(k.v / 26, -2.4, 2.4))); return; }
+    if (k.axe === 'y') { vertical?.fin(e.clientY - k.y, (e.clientY - k.y) / Math.max(1, e.timeStamp - k.t)); return; }
+    if (Math.abs(k.dx) > 6) { const m = etroit() ? 1 : Math.max(1, Math.round(Math.abs(k.dx) / pas())), d = Math.round(k.p); aller(borne(Math.round(but - borne(k.v / 26, -.8, .8)), d - m, d + m)); choisir(liste[focus]); return; }
     if (e.type === 'pointercancel') { aller(focus); return; }
     const r = canvas.getBoundingClientRect(), i = sous(e.clientX - r.left, e.clientY - r.top);
-    if (i === focus) activer(i); else if (i >= 0) aller(i);
+    if (i === focus) activer(); else if (i >= 0) { aller(i); choisir(liste[i]); }
   };
   canvas.addEventListener('pointerup', lacher);
   canvas.addEventListener('pointercancel', lacher);
@@ -298,7 +303,7 @@ export function creerScene(canvas, titres, { choisir, activer, image }) {
     if (e.timeStamp - dernier > 250) cumul = 0;
     dernier = e.timeStamp;
     cumul += e.deltaX;
-    if (Math.abs(cumul) > 70) { aller(focus + Math.sign(cumul)); cumul = 0; }
+    if (Math.abs(cumul) > 70) { aller(focus + Math.sign(cumul)); choisir(liste[focus]); cumul = 0; }
   }, { passive: false });
 
   function tailler() {
@@ -314,9 +319,10 @@ export function creerScene(canvas, titres, { choisir, activer, image }) {
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; reveiller(); }).observe(canvas);
   document.addEventListener('visibilitychange', () => reveiller());
   canvas.addEventListener('webglcontextlost', () => { visible = false; document.body.classList.add('sans-gl'); });
+  const camera = A => ({ D: Math.max(5.7, 3.9 / A), vise: [0, A < .8 ? .78 : 1.02, 0] });
 
   function dessiner(t) {
-    if (!visible || document.hidden) { enMarche = false; avant = 0; return; }
+    if (!visible || document.hidden || !liste.length) { enMarche = false; avant = 0; return; }
     const dt = avant ? Math.min(.05, (t - avant) / 1000) : .016;
     if (avant) {
       lent += (Math.min(100, t - avant) - lent) * .03;
@@ -327,7 +333,7 @@ export function creerScene(canvas, titres, { choisir, activer, image }) {
       }
     }
     avant = t;
-    const joue = source.i === focus, bouge = !calme.matches;
+    const joue = source.u === liste[focus].u, bouge = !calme.matches;
 
     // Ressort du carrousel
     if (bouge) {
@@ -337,16 +343,16 @@ export function creerScene(canvas, titres, { choisir, activer, image }) {
     } else { vit = 0; pos = but; }
 
     // Relief : le titre écouté en temps réel, sinon le passage le plus fort du titre au centre
-    const d = relief(focus);
-    if (affiche !== focus) {
+    const ici = liste[focus].i, d = relief(ici);
+    if (affiche !== ici) {
       amp += (0 - amp) * Math.min(1, dt * 11);
-      if (amp < .03 && d) { affiche = focus; derive = titres[focus].fort; baseVue = NaN; }
-    } else amp += ((joue ? 1 : .62) * doux((t - debut - 500) / 1600) - amp) * Math.min(1, dt * 4.2);
-    if (!joue && bouge) { derive += dt * .8; if (derive > titres[focus].duree - 4) derive = 0; }
+      if (amp < .03 && d) { affiche = ici; derive = T(focus).fort; baseVue = NaN; }
+    } else amp += ((joue ? 1 : .62) * doux((t - entree - 300) / 1500) - amp) * Math.min(1, dt * 4.2);
+    if (!joue && bouge) { derive += dt * .8; if (derive > T(focus).duree - 4) derive = 0; }
     const s = joue ? source.temps() : derive, f = s * IPS / IMG, base = Math.floor(f);
-    if (base !== baseVue && affiche >= 0) { remplir(reliefs.get(affiche), base); baseVue = base; }
+    if (base !== baseVue && affiche >= 0) { remplir(relief(affiche), base); baseVue = base; }
     let g = 0, h = 0;
-    if (d && affiche === focus && (joue ? source.joue : bouge)) {
+    if (d && affiche === ici && (joue ? source.joue : bouge)) {
       const o = Math.min(Math.floor(s * IPS), d.length / BANDES - 1) * BANDES;
       for (let b = 0; b < BANDES; b++) {
         const v = d[o + b] / 255 * (joue ? 1 : .35);
@@ -358,13 +364,13 @@ export function creerScene(canvas, titres, { choisir, activer, image }) {
     basses += (g - basses) * (g > basses ? .55 : Math.min(1, dt * 7));
     aigus += (h - aigus) * Math.min(1, dt * 6);
     if (onde >= 0) { onde += dt; if (onde > 1.7) onde = -1; }
-    const vers = rvb(titres[focus].couleur);
+    const vers = rvb(T(focus).couleur);
     for (let i = 0; i < 3; i++) coul[i] += (vers[i] - coul[i]) * Math.min(1, dt * 3.4);
 
     // Caméra
-    const A = L / H, D = Math.max(5.7, 3.9 / A);
+    const A = L / H, { D, vise } = camera(A);
     for (let i = 0; i < 2; i++) cam[i] += ((bouge ? souris[i] : 0) - cam[i]) * Math.min(1, dt * 3);
-    const vise = [0, A < .8 ? .95 : 1.02, 0], oeil = [cam[0] * .55, 2.05 - cam[1] * .22, D - basses * .1];
+    const oeil = [cam[0] * .55, 2.05 - cam[1] * .22, D - basses * .1];
     VP = vueProjection(oeil, vise, A);
     const horizon = (oeil[1] - vise[1]) / oeil[2] / Math.tan(FOV / 2);
 
@@ -388,10 +394,10 @@ export function creerScene(canvas, titres, { choisir, activer, image }) {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     gl.useProgram(poch.p); gl.bindVertexArray(vaoP);
     gl.uniformMatrix4fv(poch.u.uVP, false, VP); gl.uniform3fv(poch.u.uC, coul); gl.uniform1i(poch.u.uS, 0);
-    const liste = titres.map((_, i) => ({ i, q: place(i, t) })).filter(k => k.q.a < 7.2).sort((a, b) => b.q.a - a.q.a);
-    for (const { i, q } of liste) {
-      charger(i, q.a < 2.6 && t - debut > 400 ? 2 : 1);
-      const x = tex[i], centre = Math.max(0, 1 - q.a);
+    const plaques = liste.map((_, i) => ({ i, q: place(i, t) })).filter(k => k.q.a < 7.2).sort((a, b) => b.q.a - a.q.a);
+    for (const { i, q } of plaques) {
+      charger(liste[i].i, q.a < 2.6 ? 2 : 1);
+      const x = tex[liste[i].i], centre = Math.max(0, 1 - q.a);
       if (q.a < .5) {
         gl.uniform1f(poch.u.uG, (.3 + basses * .75) * (1 - q.a * 2) * q.o + .0001);
         gl.uniform1f(poch.u.uK, 0); gl.uniform3f(poch.u.uR, 0, 0, 0);
@@ -401,7 +407,7 @@ export function creerScene(canvas, titres, { choisir, activer, image }) {
       if (!x.t) continue;
       gl.bindTexture(gl.TEXTURE_2D, x.t);
       gl.uniform1f(poch.u.uG, 0);
-      gl.uniform1f(poch.u.uO, q.o * Math.min(1, (t - x.vu) / 350));
+      gl.uniform1f(poch.u.uO, q.o * (q.a < .5 ? centreVu : 1) * Math.min(1, (t - x.vu) / 200));
       gl.uniform1f(poch.u.uD, Math.max(0, borne((q.a - .15) * .5, 0, .74) - (survol.i === i && q.a > .5 ? .3 : 0)));
       gl.uniform1f(poch.u.uK, borne(-vit * .05, -.5, .5) * (.4 + Math.min(1, q.a)));
       gl.uniform3f(poch.u.uR, centre * cam[1] * .1, q.ry + centre * cam[0] * .16, 0);
@@ -410,7 +416,7 @@ export function creerScene(canvas, titres, { choisir, activer, image }) {
     }
     gl.depthMask(true);
     gl.bindVertexArray(null);
-    for (const fn of abonnes) fn(bandes, dt, joue && source.joue);
+    for (const fn of abonnes) fn(bandes, dt);
     requestAnimationFrame(dessiner);
   }
   function reveiller() {
@@ -421,11 +427,28 @@ export function creerScene(canvas, titres, { choisir, activer, image }) {
   tailler();
   reveiller();
 
+  const prete = i => new Promise(f => { if (tex[i].t && tex[i].niveau === 2) f(); else { tex[i].attend.push(f); charger(i, 2); setTimeout(f, 1500); } });
   return {
-    aller,
-    get focus() { return focus; },
-    sauter(i) { pos = but = focus = i; vit = 0; coul = rvb(titres[i].couleur); },
-    source(s) { source = s; },
+    /** La file a changé : on garde la pochette du centre à sa place, puis on glisse vers la nouvelle. */
+    definir(l, p, saut) {
+      const u = liste[focus]?.u, k = u === undefined || saut ? -1 : l.findIndex(e => e.u === u);
+      liste = l; N = Math.max(1, l.length);
+      if (k < 0) { pos = but = focus = p; vit = 0; if (saut) coul = rvb(T(p).couleur); }
+      else { pos += k - but; but = focus = k; aller(p, false); }
+      baseVue = NaN;
+      reveiller();
+    },
+    source(x) { source = x; reveiller(); },
+    ouvrir() { entree = performance.now(); amp = 0; affiche = -1; tailler(); },
+    prete: () => prete(liste[focus].i),
+    centre(v) { centreVu = v ? 1 : 0; },
+    /** Rectangle à l'écran de la pochette du centre, caméra au repos : c'est là qu'elle se pose. */
+    cadre() {
+      const r = canvas.getBoundingClientRect(), A = r.width / r.height, { D, vise } = camera(A), V = vueProjection([0, 2.05, D], vise, A), h = TAILLE / 2;
+      const e = (x, y) => { const w = V[3] * x + V[7] * y + V[11] * .15 + V[15]; return [((V[0] * x + V[4] * y + V[8] * .15 + V[12]) / w * .5 + .5) * r.width + r.left, (.5 - (V[1] * x + V[5] * y + V[9] * .15 + V[13]) / w * .5) * r.height + r.top]; };
+      const [x0, y0] = e(-h, HAUT + h), [x1, y1] = e(h, HAUT - h);
+      return new DOMRect(x0, y0, x1 - x0, y1 - y0);
+    },
     impulsion() { if (!calme.matches) onde = 0; },
     chaqueImage(fn) { abonnes.push(fn); },
   };

@@ -2,10 +2,10 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>ZelyMusic</title>
 <meta name="description" content="Toutes les musiques de ZELYVARO, à écouter en ligne.">
-<meta name="theme-color" content="#1b0a3a">
+<meta name="theme-color" content="#05030b">
 <meta property="og:title" content="ZelyMusic">
 <meta property="og:description" content="Toutes les musiques de ZELYVARO, à écouter en ligne.">
 <meta property="og:image" content="https://zelyvaro.github.io/ZelyMusic/partage.jpg">
@@ -14,23 +14,20 @@
 <link rel="icon" href="icone-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/Outfit-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Outfit-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="catalogue.json" as="fetch" crossorigin>
-<link rel="modulepreload" href="scene.js">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <svg width="0" height="0" class="hors" aria-hidden="true">
-  <defs><clipPath id="barres-z"><path d="M0 0h2.9v28H0zM4.200 0h2.900v28H4.200zM8.400 0h2.900v28H8.400zM12.600 0h2.900v28h-2.900zM16.800 0h2.900v28h-2.900zM21 0h2.900v28H21zM25.200 0H28v28h-2.800z"/></clipPath></defs>
+  <defs><clipPath id="barres-z"><path d="M0 0h2.9v28H0zM4.200 0h2.900v28H4.200zM8.400 0h2.900v28H8.400zM12.600 0h2.900v28h-2.900zM16.800 0h2.900v28h-2.900zM21 0h2.900v28H21zM25.200 0H28v28h-2.800z"/></clipPath><clipPath id="z0"><path d="M0 0h2.900v28h-2.900z"/></clipPath><clipPath id="z1"><path d="M4.2 0h2.900v28h-2.900z"/></clipPath><clipPath id="z2"><path d="M8.4 0h2.900v28h-2.900z"/></clipPath><clipPath id="z3"><path d="M12.6 0h2.900v28h-2.900z"/></clipPath><clipPath id="z4"><path d="M16.8 0h2.900v28h-2.900z"/></clipPath><clipPath id="z5"><path d="M21 0h2.900v28h-2.900z"/></clipPath><clipPath id="z6"><path d="M25.1 0h2.900v28h-2.900z"/></clipPath></defs>
   <symbol id="i-logo" viewBox="0 0 28 28"><path clip-path="url(#barres-z)" fill="currentColor" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></symbol>
-  <symbol id="i-lire" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.200c0-1 1-1.600 1.900-1.100l12 7.800c.8.500.8 1.700 0 2.200l-12 7.800c-.900.500-1.900-.100-1.900-1.100z"/></symbol>
-  <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4.500C6 3.700 6.700 3 7.500 3h1C9.300 3 10 3.700 10 4.500v15c0 .800-.700 1.500-1.500 1.500h-1c-.800 0-1.500-.700-1.500-1.500zM14 4.500c0-.800.700-1.500 1.500-1.500h1c.800 0 1.500.700 1.500 1.500v15c0 .800-.700 1.500-1.500 1.500h-1c-.800 0-1.500-.700-1.500-1.500z"/></symbol>
   <symbol id="i-suivant" viewBox="0 0 24 24"><path fill="currentColor" d="M4 5.200c0-1 1.100-1.500 1.900-1l9.600 6.900V5.500a1.250 1.250 0 0 1 2.500 0v13a1.250 1.250 0 0 1-2.500 0v-5.600l-9.600 6.900c-.800.500-1.900 0-1.900-1z"/></symbol>
   <symbol id="i-precedent" viewBox="0 0 24 24"><path fill="currentColor" d="M20 5.200c0-1-1.100-1.500-1.900-1l-9.600 6.900V5.500a1.250 1.250 0 0 0-2.500 0v13a1.250 1.250 0 0 0 2.500 0v-5.600l9.600 6.900c.800.500 1.900 0 1.900-1z"/></symbol>
   <symbol id="i-alea" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h3.200c1.400 0 2.700.700 3.500 1.900l4.600 8.200c.8 1.200 2.100 1.900 3.500 1.900H21m-3-3 3 3-3 3M3 18h3.200c1.400 0 2.700-.7 3.500-1.900l.6-1M14 8.500l.3-.6C15.100 6.700 16.400 6 17.800 6H21m-3-3 3 3-3 3"/></symbol>
   <symbol id="i-repeter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
   <symbol id="i-coeur" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.500C5 15.800 2.500 12.300 2.500 8.700A5.200 5.200 0 0 1 7.700 3.500c1.800 0 3.400.900 4.300 2.400a5 5 0 0 1 4.300-2.400 5.200 5.200 0 0 1 5.200 5.200c0 3.600-2.500 7.100-9.500 11.800z"/></symbol>
-  <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7M17 13v8l5-4z"/></symbol>
   <symbol id="i-chercher" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.500 17.500a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5.500-5.500"/></symbol>
   <symbol id="i-fermer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></symbol>
   <symbol id="i-partager" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
@@ -39,85 +36,130 @@
   <symbol id="i-droite" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 8 8-8 8"/></symbol>
   <symbol id="i-son" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18.500 6a8.500 8.500 0 0 1 0 12"/></symbol>
   <symbol id="i-muet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
-  <symbol id="i-ensuite" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h8M4 18h8M18 11v8M14 15h8"/></symbol>
+  <symbol id="i-coeur-plein" viewBox="0 0 24 24"><path fill="currentColor" d="M12 20.500C5 15.800 2.500 12.300 2.500 8.700A5.200 5.200 0 0 1 7.700 3.500c1.800 0 3.400.900 4.300 2.400a5 5 0 0 1 4.300-2.400 5.200 5.200 0 0 1 5.200 5.200c0 3.600-2.500 7.100-9.500 11.800z"/></symbol>
+  <symbol id="i-accueil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.2 12 3.500l8 6.700V19a1.500 1.500 0 0 1-1.500 1.500H15V14H9v6.500H5.500A1.500 1.500 0 0 1 4 19z"/></symbol>
+  <symbol id="i-accueil-plein" viewBox="0 0 24 24"><path fill="currentColor" d="M11.350 2.720a1 1 0 0 1 1.300 0l8 6.700a1 1 0 0 1 .350.780V19a2.500 2.500 0 0 1-2.500 2.500H15a1 1 0 0 1-1-1V15h-4v5.500a1 1 0 0 1-1 1H5.500A2.500 2.500 0 0 1 3 19v-8.800a1 1 0 0 1 .350-.780z"/></symbol>
+  <symbol id="i-biblio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16M9 4v16M14.500 4.400 20 19.500"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-file-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h9M4 18h7M18 13v8M14 17h8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.500v15M4.500 12h15"/></symbol>
+  <symbol id="i-panneau" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.500 4h13A1.500 1.500 0 0 1 20 5.500v13a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 18.500v-13A1.500 1.500 0 0 1 5.500 4zM10.500 9v6l4.500-3z"/></symbol>
+  <symbol id="i-ecran" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-6.500 6.500M10 20H4v-6M4 20l6.500-6.500"/></symbol>
+  <symbol id="i-bas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 8.500 8 8 8-8"/></symbol>
+  <symbol id="i-haut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 15.500 8-8 8 8"/></symbol>
+  <symbol id="i-fleche-haut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-horloge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5.300l3.300 2"/></symbol>
+  <symbol id="i-corbeille" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.500h16M9 6.500V4h6v2.500M6 6.500l1 13.500h10l1-13.500M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-crayon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.500L16.500 4 20 7.500 8.500 19z"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.500V5.500l11-2v12M9 17.500a2.750 2.750 0 1 1-5.500 0 2.750 2.750 0 0 1 5.500 0zM20 15.500a2.750 2.750 0 1 1-5.500 0 2.750 2.750 0 0 1 5.500 0z"/></symbol>
+  <symbol id="i-disque" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/></symbol>
+  <symbol id="i-tri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h11M4 18h6"/></symbol>
+  <symbol id="i-points" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></symbol>
+  <symbol id="i-attrape" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9.500h14M5 14.500h14"/></symbol>
 </svg>
 
-<a class="saut" href="#bibliotheque">Aller aux titres</a>
+<canvas id="lumiere" aria-hidden="true"></canvas>
+<a class="saut" href="#vues">Aller au contenu</a>
 
-<header class="tete">
-  <h1><a href="#" id="accueil"><svg aria-hidden="true"><use href="#i-logo"/></svg>ZelyMusic</a></h1>
-  <div>
-    <button type="button" class="rond" id="vers-recherche" aria-label="Rechercher un titre"><svg><use href="#i-chercher"/></svg></button>
-    <button type="button" class="rond" data-action="file" aria-label="File d’attente" aria-expanded="false" aria-controls="file"><svg><use href="#i-file"/></svg><span class="pastille" hidden></span></button>
-  </div>
-</header>
-
-<main>
-  <section class="scene" id="scene" aria-label="Titres à parcourir">
-    <canvas id="toile" aria-hidden="true"></canvas>
-    <img class="secours" id="secours" alt="">
-    <button type="button" class="cote gauche" id="avant" aria-label="Titre précédent dans la collection"><svg><use href="#i-gauche"/></svg></button>
-    <button type="button" class="cote droite" id="apres" aria-label="Titre suivant dans la collection"><svg><use href="#i-droite"/></svg></button>
-    <div class="affiche">
-      <h2 id="titre"></h2>
-      <p id="infos"></p>
-      <div class="gestes">
-        <button type="button" class="rond" id="partager" aria-label="Partager ce titre"><svg><use href="#i-partager"/></svg></button>
-        <button type="button" class="lire" id="lire-scene" aria-label="Lire"><svg class="p"><use href="#i-lire"/></svg><svg class="s"><use href="#i-pause"/></svg></button>
-        <button type="button" class="rond coeur" id="aimer-scene" aria-label="Ajouter aux favoris" aria-pressed="false"><svg><use href="#i-coeur"/></svg></button>
+<div id="app">
+  <div class="gauche" id="gauche">
+    <nav class="bloc nav" aria-label="Navigation">
+      <a class="marque" href="#/" aria-label="ZelyMusic, accueil"><svg class="logo-vif" viewBox="0 0 28 28" aria-hidden="true"><g data-b="0" style="--k:0"><path clip-path="url(#z0)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g><g data-b="1" style="--k:1"><path clip-path="url(#z1)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g><g data-b="2" style="--k:2"><path clip-path="url(#z2)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g><g data-b="3" style="--k:3"><path clip-path="url(#z3)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g><g data-b="4" style="--k:4"><path clip-path="url(#z4)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g><g data-b="5" style="--k:5"><path clip-path="url(#z5)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g><g data-b="6" style="--k:6"><path clip-path="url(#z6)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g></svg><span>ZelyMusic</span></a>
+      <a class="nav-lien" href="#/" data-page="accueil" data-bulle-reduite="Accueil"><svg aria-hidden="true"><use href="#i-accueil"/></svg><svg class="rempli" aria-hidden="true"><use href="#i-accueil-plein"/></svg><span>Accueil</span></a>
+      <a class="nav-lien" href="#/recherche" data-page="recherche" data-bulle-reduite="Rechercher"><svg aria-hidden="true"><use href="#i-chercher"/></svg><span>Rechercher</span></a>
+    </nav>
+    <section class="bloc biblio" aria-label="Bibliothèque">
+      <div class="biblio-tete">
+        <button type="button" class="nav-lien" id="reduire" aria-expanded="true"><svg aria-hidden="true"><use href="#i-biblio"/></svg><span>Bibliothèque</span></button>
+        <button type="button" class="rond" id="creer" aria-label="Créer une playlist"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
       </div>
+      <div id="biblio-puces"></div>
+      <div class="biblio-defile" id="biblio-defile"></div>
+    </section>
+  </div>
+  <div class="poignee" id="poignee" aria-hidden="true"></div>
+
+  <main class="centre bloc" id="centre">
+    <header class="haut" id="haut">
+      <div class="haut-fond"></div>
+      <button type="button" class="rond" id="reculer" aria-label="Page précédente"><svg aria-hidden="true"><use href="#i-gauche"/></svg></button>
+      <button type="button" class="rond" id="avancer" aria-label="Page suivante"><svg aria-hidden="true"><use href="#i-droite"/></svg></button>
+      <label class="champ" id="champ"><svg aria-hidden="true"><use href="#i-chercher"/></svg><input type="search" id="recherche" placeholder="Que veux-tu écouter ?" aria-label="Rechercher un titre, un genre, une playlist" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" class="rond" id="effacer" aria-label="Effacer" hidden><svg aria-hidden="true"><use href="#i-fermer"/></svg></button></label>
+      <div class="haut-nom" id="haut-nom"></div>
+      <a class="haut-artiste" href="#/artiste" aria-label="ZELYVARO" data-bulle="ZELYVARO"><svg aria-hidden="true"><use href="#i-logo"/></svg></a>
+    </header>
+    <div id="vues"></div>
+    <div class="ascenseur" id="ascenseur" aria-hidden="true"></div>
+  </main>
+
+  <aside class="droite bloc" id="droite" aria-label="En cours de lecture" inert></aside>
+
+  <footer class="barre" id="barre" aria-label="Lecteur">
+    <div class="barre-gauche">
+      <button type="button" class="barre-image" id="barre-image" aria-label="Ouvrir le lecteur plein écran" data-touche="F"></button>
+      <div class="barre-textes"><a class="ligne-texte" id="barre-titre" href="#/"></a><a class="ligne-texte par" id="barre-par" href="#/artiste"></a></div>
+      <button type="button" class="rond coeur" id="barre-coeur" data-aimer="-1" aria-pressed="false" aria-label="Ajouter aux titres aimés" data-touche="L"><svg aria-hidden="true"><use href="#i-coeur"/></svg><svg class="rempli" aria-hidden="true"><use href="#i-coeur-plein"/></svg></button>
     </div>
-  </section>
-
-  <section class="biblio" id="bibliotheque" aria-label="Tous les titres">
-    <div class="filtres">
-      <label class="champ"><svg aria-hidden="true"><use href="#i-chercher"/></svg><span class="hors">Rechercher un titre</span><input type="search" id="recherche" placeholder="Rechercher" autocomplete="off" enterkeyhint="search"></label>
-      <div class="puces" id="puces" role="group" aria-label="Filtrer les titres"></div>
+    <div class="barre-milieu">
+      <div class="commandes">
+        <button type="button" class="rond mode" data-mode="alea" aria-label="Lecture aléatoire" aria-pressed="false" data-touche="S"><svg aria-hidden="true"><use href="#i-alea"/></svg></button>
+        <button type="button" class="rond passe" data-va="-1" aria-label="Précédent" data-touche="Ctrl ←"><svg aria-hidden="true"><use href="#i-precedent"/></svg></button>
+        <button type="button" class="jouer blanc" id="barre-lire" data-lecture aria-label="Lire" data-touche="Espace"><span class="onde-son"></span><span class="disque"></span><span class="glyphe"></span></button>
+        <button type="button" class="rond passe" data-va="1" aria-label="Suivant" data-touche="Ctrl →"><svg aria-hidden="true"><use href="#i-suivant"/></svg></button>
+        <button type="button" class="rond mode" data-mode="repeter" aria-label="Répéter" aria-pressed="false" data-touche="R"><svg aria-hidden="true"><use href="#i-repeter"/></svg><b></b></button>
+      </div>
+      <div class="avance"><time id="ecoule">0:00</time><div id="barre-onde"></div><time id="total">0:00</time></div>
     </div>
-    <div id="listes"></div>
-    <p class="vide" id="vide" role="status"></p>
-  </section>
-</main>
+    <div class="barre-droite">
+      <button type="button" class="rond" id="voir-encours" aria-label="En cours de lecture" aria-pressed="false"><svg aria-hidden="true"><use href="#i-panneau"/></svg></button>
+      <button type="button" class="rond" id="voir-file" aria-label="File d’attente" aria-pressed="false" data-touche="Q"><svg aria-hidden="true"><use href="#i-file"/></svg></button>
+      <div class="volume" id="bloc-volume"><button type="button" class="rond" id="muet" aria-label="Couper le son" aria-pressed="false" data-touche="M"><svg aria-hidden="true"><use href="#i-son"/></svg></button><input type="range" id="volume" min="0" max="100" value="80" aria-label="Volume"></div>
+      <button type="button" class="rond" id="voir-plein" aria-label="Plein écran" data-touche="F"><svg aria-hidden="true"><use href="#i-ecran"/></svg></button>
+    </div>
+  </footer>
 
-<footer>
-  <a href="https://zelyvaro.github.io/ZelyHub/">ZelyHub</a>
-  <span>Musiques de ZELYVARO, créées avec Suno</span>
-</footer>
-
-<aside class="tiroir" id="file" aria-label="File d’attente" inert>
-  <div class="tiroir-tete">
-    <h2>File d’attente</h2>
-    <button type="button" class="rond" data-action="alea" aria-label="Lecture aléatoire" aria-pressed="false"><svg><use href="#i-alea"/></svg></button>
-    <button type="button" class="rond" data-action="repeter" aria-label="Répéter"><svg><use href="#i-repeter"/></svg><b></b></button>
-    <button type="button" class="rond" data-action="file" aria-label="Fermer la file d’attente"><svg><use href="#i-fermer"/></svg></button>
+  <div class="mini" id="mini">
+    <button type="button" class="mini-ouvrir" id="mini-ouvrir" aria-label="Ouvrir le lecteur"><span class="mini-image" id="mini-image"></span><span class="mini-textes"><span class="ligne-texte" id="mini-titre"></span><span class="par" id="mini-par"></span></span></button>
+    <button type="button" class="rond coeur" id="mini-coeur" data-aimer="-1" aria-pressed="false" aria-label="Ajouter aux titres aimés" data-touche="L"><svg aria-hidden="true"><use href="#i-coeur"/></svg><svg class="rempli" aria-hidden="true"><use href="#i-coeur-plein"/></svg></button>
+    <button type="button" class="jouer nu" id="mini-lire" data-lecture aria-label="Lire" data-touche="Espace"><span class="onde-son"></span><span class="disque"></span><span class="glyphe"></span></button>
+    <i class="mini-avance" id="mini-avance"></i>
   </div>
-  <ol id="file-liste"></ol>
-</aside>
-
-<div class="barre" id="barre" role="region" aria-label="Lecteur" inert>
-  <button type="button" class="en-cours" id="en-cours"><img id="barre-img" alt="" width="56" height="56"><span><strong id="barre-titre"></strong><small>ZELYVARO</small></span></button>
-  <button type="button" class="rond coeur" id="aimer-barre" aria-label="Ajouter aux favoris" aria-pressed="false"><svg><use href="#i-coeur"/></svg></button>
-  <div class="commandes">
-    <button type="button" class="rond large" data-action="alea" aria-label="Lecture aléatoire" aria-pressed="false"><svg><use href="#i-alea"/></svg></button>
-    <button type="button" class="rond" id="precedent" aria-label="Précédent"><svg><use href="#i-precedent"/></svg></button>
-    <button type="button" class="lire" id="lire-barre" aria-label="Lire"><svg class="p"><use href="#i-lire"/></svg><svg class="s"><use href="#i-pause"/></svg></button>
-    <button type="button" class="rond" id="suivant" aria-label="Suivant"><svg><use href="#i-suivant"/></svg></button>
-    <button type="button" class="rond large" data-action="repeter" aria-label="Répéter"><svg><use href="#i-repeter"/></svg><b></b></button>
-  </div>
-  <div class="defile">
-    <time id="ecoule">0:00</time>
-    <div class="onde" id="onde"><input type="range" id="avance" min="0" max="1000" value="0" step="1" aria-label="Position dans le titre"></div>
-    <time id="total">0:00</time>
-  </div>
-  <div class="volume">
-    <button type="button" class="rond" id="muet" aria-label="Couper le son" aria-pressed="false"><svg><use href="#i-son"/></svg></button>
-    <input type="range" id="volume" min="0" max="100" value="80" aria-label="Volume">
-  </div>
+  <nav class="onglets" id="onglets" aria-label="Navigation">
+    <a href="#/" data-page="accueil"><svg aria-hidden="true"><use href="#i-accueil"/></svg><svg class="rempli" aria-hidden="true"><use href="#i-accueil-plein"/></svg><span>Accueil</span></a>
+    <a href="#/recherche" data-page="recherche"><svg aria-hidden="true"><use href="#i-chercher"/></svg><span>Rechercher</span></a>
+    <a href="#/bibliotheque" data-page="bibliotheque"><svg aria-hidden="true"><use href="#i-biblio"/></svg><span>Bibliothèque</span></a>
+  </nav>
 </div>
 
+<section class="plein" id="plein" aria-label="Lecteur plein écran" inert>
+  <canvas id="toile" aria-hidden="true"></canvas>
+  <img class="secours" id="plein-secours" alt="">
+  <div class="plein-haut">
+    <button type="button" class="rond" id="plein-fermer" aria-label="Fermer" data-touche="Échap"><svg aria-hidden="true"><use href="#i-bas"/></svg></button>
+    <p id="plein-contexte"></p>
+    <button type="button" class="rond" id="plein-ecran" aria-label="Plein écran"><svg aria-hidden="true"><use href="#i-ecran"/></svg></button>
+  </div>
+  <div class="plein-bas" id="plein-bas">
+    <div class="plein-titres"><div><h2 id="plein-titre"></h2><p id="plein-infos"></p></div><button type="button" class="rond coeur" id="plein-coeur" data-aimer="-1" aria-pressed="false" aria-label="Ajouter aux titres aimés" data-touche="L"><svg aria-hidden="true"><use href="#i-coeur"/></svg><svg class="rempli" aria-hidden="true"><use href="#i-coeur-plein"/></svg></button></div>
+    <div class="avance"><time id="plein-ecoule">0:00</time><div id="plein-onde"></div><time id="plein-total">0:00</time></div>
+    <div class="plein-rang">
+      <button type="button" class="rond" id="plein-partager" aria-label="Partager"><svg aria-hidden="true"><use href="#i-partager"/></svg></button>
+      <div class="commandes">
+        <button type="button" class="rond mode" data-mode="alea" aria-label="Lecture aléatoire" aria-pressed="false" data-touche="S"><svg aria-hidden="true"><use href="#i-alea"/></svg></button>
+        <button type="button" class="rond passe" data-va="-1" aria-label="Précédent" data-touche="Ctrl ←"><svg aria-hidden="true"><use href="#i-precedent"/></svg></button>
+        <button type="button" class="jouer blanc" id="plein-lire" data-lecture aria-label="Lire" data-touche="Espace"><span class="onde-son"></span><span class="disque"></span><span class="glyphe"></span></button>
+        <button type="button" class="rond passe" data-va="1" aria-label="Suivant" data-touche="Ctrl →"><svg aria-hidden="true"><use href="#i-suivant"/></svg></button>
+        <button type="button" class="rond mode" data-mode="repeter" aria-label="Répéter" aria-pressed="false" data-touche="R"><svg aria-hidden="true"><use href="#i-repeter"/></svg><b></b></button>
+      </div>
+      <button type="button" class="rond" id="plein-file" aria-label="File d’attente"><svg aria-hidden="true"><use href="#i-file"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<div class="demarrage" id="demarrage" aria-hidden="true"><svg class="logo-depart" viewBox="0 0 28 28" aria-hidden="true"><g data-b="0" style="--k:0"><path clip-path="url(#z0)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g><g data-b="1" style="--k:1"><path clip-path="url(#z1)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g><g data-b="2" style="--k:2"><path clip-path="url(#z2)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g><g data-b="3" style="--k:3"><path clip-path="url(#z3)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g><g data-b="4" style="--k:4"><path clip-path="url(#z4)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g><g data-b="5" style="--k:5"><path clip-path="url(#z5)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g><g data-b="6" style="--k:6"><path clip-path="url(#z6)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></g></svg></div>
 <div class="annonce" id="annonce" role="status"></div>
 <audio id="audio" preload="metadata"></audio>
 <noscript>Active JavaScript pour écouter les titres.</noscript>
-<script type="module" src="app.js"></script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>
