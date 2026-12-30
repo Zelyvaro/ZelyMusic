@@ -64,7 +64,7 @@ function accueil() {
   const vus = new Set();
   const raccourcis = [liste('aimes'), ...listesRecentes(), ...defaut].filter(l => l && !vus.has(l.id) && vus.add(l.id)).slice(0, 8);
   const deListe = l => () => ({ source: l.titres, contexte: l.id });
-  const parGenre = genres.filter(g => g.titres.length > 2).sort((a, b) => b.titres.length - a.titres.length);
+  const parGenre = genres.filter(g => g.titres.length).sort((a, b) => b.titres.length - a.titres.length);
   const recents = ecoutes();
   const grille = () => el('div.raccourcis', {}, raccourcis.map(l => {
     const p = pochette(l);
@@ -76,7 +76,7 @@ function accueil() {
     return r;
   }));
   const contenus = {
-    Tout: () => [grille(), rayon('Genres', genres), parGenre.length ? null : rayon('Titres', TOUS, { options: () => ({ source: TOUS, contexte: 'collection' }) }), recents.length > 2 ? rayon('Écoutés récemment', recents, { options: () => ({ source: recents, contexte: 'recents' }) }) : null, ...parGenre.map(g => rayon(g.nom, g.titres, { href: lien(g), options: deListe(g) }))],
+    Tout: () => [grille(), rayon('Genres', genres), recents.length > 2 ? rayon('Écoutés récemment', recents, { options: () => ({ source: recents, contexte: 'recents' }) }) : null, ...parGenre.map(g => rayon(g.nom, g.titres, { href: lien(g), options: deListe(g) }))],
     Genres: () => genres.filter(g => g.titres.length).map(g => rayon(g.nom, g.titres, { href: lien(g), options: deListe(g) })),
     Titres: () => [tableau(TOUS, { contexte: 'collection' }).noeud],
   };
