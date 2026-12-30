@@ -2,9 +2,10 @@
 import { el, icone, combien, dureeLongue, minutes, mobile, memoire, melange } from './base.js';
 import { titres, parId, genres, selections, playlists, liste, genre, TOUS, ARTISTE, ecoutes, listesRecentes, chercher, creerPlaylist, ajouterA, image } from './donnees.js';
 import { etat, basculerListe, jouerDans, changerAlea, lancer } from './lecteur.js';
+import { possible, listesGardees, titresGardes } from './horsligne.js';
 import { flip } from './mouvement.js';
 import { creerParoles } from './paroles.js';
-import { pochette, carte, rayon, piste, tableau, boutonJouer, boutonCoeur, menuDe, ouvrirMenu, renommer, partager, cleVoyage, lien, nom, eq, peindre, peindreCoeurs, barreOnde, compact, choisirAffichage } from './composants.js';
+import { pochette, carte, rayon, piste, tableau, boutonJouer, boutonCoeur, boutonGarder, menuDe, ouvrirMenu, renommer, partager, cleVoyage, lien, nom, eq, peindre, peindreCoeurs, barreOnde, compact, choisirAffichage } from './composants.js';
 
 const VIOLET = '#3d2a86';
 const pied = () => el('footer.pied', {}, el('a', { href: 'https://zelyvaro.github.io/ZelyHub/', textContent: 'ZelyHub' }), el('span', { textContent: `Musiques de ${ARTISTE}, créées avec Suno` }));
@@ -47,7 +48,7 @@ function boutonAffichage() {
 function actions(o, { source, contexte }) {
   const estT = typeof o === 'number', plein = source().length;
   const b = boutonJouer('.grand', { data: { ...(estT ? { titre: o } : { source: o.id }), nom: nom(o) }, onclick: () => (estT ? jouerDans(source(), o, contexte) : basculerListe(source(), contexte)) });
-  return el('div.actions', {}, plein ? b : null, estT ? boutonCoeur(o) : plein ? boutonAlea() : null,
+  return el('div.actions', {}, plein ? b : null, estT ? boutonCoeur(o) : plein ? boutonAlea() : null, estT || plein ? boutonGarder(o) : null,
     el('button.rond', { 'aria-label': `Options de ${nom(o)}`, onclick: e => menuDe(o, e.currentTarget, { source: source(), contexte }) }, icone('points')),
     !estT && plein ? boutonAffichage() : null);
 }
@@ -228,7 +229,7 @@ export function creerBiblio() {
   const ordre = el('button.biblio-tri', { onclick: () => { const c = (n, v) => ({ icone: tri === v ? 'ok' : 'tri', nom: n, choisi: tri === v, faire: () => { tri = v; memoire.ecrire('tri', v); remplir(true); } }); ouvrirMenu(ordre, null, [c('Récents', 'recents'), c('Alphabétique', 'alpha')]); } }, el('span'), icone('tri'));
   function objets() {
     const base = [liste('aimes'), ...playlists(), ...selections, ...genres];
-    let r = filtre === 'Titres' ? TOUS : filtre === 'Genres' ? genres : filtre === 'Playlists' ? base.filter(x => x.type !== 'Genre') : base;
+    let r = filtre === 'Titres' ? TOUS : filtre === 'Genres' ? genres : filtre === 'Playlists' ? base.filter(x => x.type !== 'Genre') : filtre === 'Téléchargés' ? [...listesGardees(), ...titresGardes()] : base;
     if (cherche.trim()) { const c = chercher(cherche); r = r.filter(x => (typeof x === 'number' ? c.titres.includes(x) : c.listes.some(y => y.id === x.id) || (x.id === 'aimes' && 'titres aimes'.includes(cherche.trim().toLowerCase())))); }
     const haut = x => (x.id === 'aimes' ? 0 : 1);
     if (tri === 'alpha') return [...r].sort((a, b) => haut(a) - haut(b) || nom(a).localeCompare(nom(b), 'fr'));
@@ -239,33 +240,37 @@ export function creerBiblio() {
     const estT = typeof o === 'number', p = pochette(o);
     p.dataset.voyage = cleVoyage(o);
     const x = el('li', { data: { cle: cleVoyage(o), ...(estT ? { titre: o } : { source: o.id }) } },
-      el('a.biblio-article', { href: lien(o), 'data-lien': lien(o) }, p, el('span.quoi', {}, el('span.nom', { textContent: nom(o) }), el('span.par', {}, o.aimes ? icone('epingle') : null, estT ? `Titre • ${genre(o)}` : `${o.type} • ${combien(o.titres.length)}`)), eq()));
+      el('a.biblio-article', { href: lien(o), 'data-lien': lien(o) }, p, el('span.quoi', {}, el('span.nom', { textContent: nom(o) }), el('span.par', {}, icone('garde', 'marque-garde'), o.aimes ? icone('epingle') : null, estT ? `Titre • ${genre(o)}` : `${o.type} • ${combien(o.titres.length)}`)), eq()));
     x.ondblclick = () => (estT ? jouerDans(TOUS, o, 'collection') : o.titres.length && lancer(liste(o.id).titres, undefined, o.id));
     x.oncontextmenu = e => { e.preventDefault(); menuDe(o, e); };
     return x;
   };
   function peindrePuces() {
     flip(puces, () => puces.replaceChildren(...(filtre ? [el('button.rond.effacer', { data: { cle: 'x' }, 'aria-label': 'Effacer le filtre', onclick: () => choisir(null) }, icone('fermer'))] : []),
-      ...['Playlists', 'Genres', 'Titres'].filter(n => !filtre || n === filtre).map(n => el('button.puce', { data: { cle: n }, 'aria-pressed': String(filtre === n), textContent: n, onclick: () => choisir(filtre === n ? null : n) }))));
+      ...['Playlists', 'Genres', 'Titres', ...(possible && (filtre === 'Téléchargés' || listesGardees().length || titresGardes().length) ? ['Téléchargés'] : [])].filter(n => !filtre || n === filtre).map(n => el('button.puce', { data: { cle: n }, 'aria-pressed': String(filtre === n), textContent: n, onclick: () => choisir(filtre === n ? null : n) }))));
   }
   const choisir = n => { filtre = n; peindrePuces(); remplir(true); };
   function remplir(anime) {
     ordre.firstChild.textContent = tri === 'recents' ? 'Récents' : 'Alphabétique';
     const o = objets(), poser = () => l.replaceChildren(...o.map(article));
     anime ? flip(l, poser) : poser();
-    if (!o.length) l.append(el('li.rien', { textContent: `Aucun résultat pour « ${cherche.trim()} »` }));
+    if (!o.length) l.append(el('li.rien', { textContent: cherche.trim() ? `Aucun résultat pour « ${cherche.trim()} »` : 'Aucun téléchargement' }));
     peindre(l); marquer();
   }
   const marquer = () => { for (const a of l.querySelectorAll('[data-lien]')) a.dataset.lien === location.hash ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); };
   peindrePuces();
-  return { puces, outils: el('div.biblio-outils', {}, loupe, ordre), liste: l, remplir, marquer };
+  // La pastille et le filtre des téléchargements suivent les choix
+  let vus = '';
+  const suivre = () => { const n = [...listesGardees().map(x => x.id), ...titresGardes()].join(); if (n === vus) return; vus = n; if (n || filtre !== 'Téléchargés') peindrePuces(); if (filtre === 'Téléchargés') remplir(true); };
+  vus = [...listesGardees().map(x => x.id), ...titresGardes()].join();
+  return { suivre, puces, outils: el('div.biblio-outils', {}, loupe, ordre), liste: l, remplir, marquer };
 }
 export const nouvellePlaylist = () => { location.hash = `#/liste/${creerPlaylist()}`; };
 
 function bibliotheque() {
   const b = creerBiblio();
   b.remplir();
-  return { titre: 'Bibliothèque', nom: 'Bibliothèque', teinte: '#121212', classe: 'bibliotheque', noeuds: [el('div.biblio-haut', {}, pageTitreTel('Bibliothèque'), el('button.rond', { 'aria-label': 'Créer une playlist', onclick: nouvellePlaylist }, icone('plus'))), b.puces, b.outils, b.liste, pied()], rafraichir: () => b.remplir(true) };
+  return { titre: 'Bibliothèque', nom: 'Bibliothèque', teinte: '#121212', classe: 'bibliotheque', noeuds: [el('div.biblio-haut', {}, pageTitreTel('Bibliothèque'), el('button.rond', { 'aria-label': 'Créer une playlist', onclick: nouvellePlaylist }, icone('plus'))), b.puces, b.outils, b.liste, pied()], suivre: b.suivre, rafraichir: () => b.remplir(true) };
 }
 
 /* ───────── Paroles du titre en cours ───────── */

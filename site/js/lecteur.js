@@ -1,6 +1,7 @@
 // Lecture : un seul élément <audio> et une file unique [déjà lus, en cours, ajoutés à la main, suite].
 import { $, memoire, dire, melange, borne } from './base.js';
 import { titres, parId, image, liste, noter, ARTISTE, TOUS } from './donnees.js';
+import { adresse, jouable, reseau, occuper } from './horsligne.js';
 
 export const audio = $('audio');
 let uid = 0;
@@ -29,12 +30,21 @@ function regler() {
   audio.volume = borne((etat.volume / 100) ** 1.7 * g, 0, 1);
   audio.muted = etat.muet;
 }
-const demarrer = () => audio.play().catch(e => { if (e.name === 'NotAllowedError') dire('lecture'); });
+/** Un titre resté en panne faute de réseau est rechargé là où il en était. */
+export function recharger() {
+  const t = audio.currentTime || attendu;
+  audio.src = adresse(courant());
+  if (t) audio.addEventListener('loadedmetadata', () => { audio.currentTime = t; }, { once: true });
+}
+let attendu = 0;
+const demarrer = () => (audio.error && courant() >= 0 && recharger(), audio.play()).catch(e => { if (e.name === 'NotAllowedError') dire('lecture'); });
 
 function charger({ jouer = true, a = 0, sens = 1 } = {}) {
   const i = courant(), t = titres[i];
-  audio.src = `audio/${t.id}.mp3`;
+  occuper(i);
+  audio.src = adresse(i);
   regler();
+  attendu = a;
   if (a) audio.addEventListener('loadedmetadata', () => { audio.currentTime = a; }, { once: true });
   prolonger();
   if (jouer) { noter(i, etat.contexte); demarrer(); }
@@ -51,7 +61,9 @@ function charger({ jouer = true, a = 0, sens = 1 } = {}) {
 /** Lance une liste ; sans titre précis, part du premier (ou d'un titre au hasard en aléatoire). */
 export function lancer(l, i, contexte) {
   if (!l.length) return;
-  const premier = i ?? (etat.alea ? melange(l)[0] : l[0]);
+  const la = l.filter(jouable);
+  if (!la.length || (i !== undefined && !jouable(i))) { dire('absent'); return; }
+  const premier = i ?? (etat.alea ? melange(la)[0] : la[0]);
   etat.source = [...l];
   etat.contexte = contexte;
   const garde = etat.file.slice(etat.pos + 1).filter(e => e.sorte === 'main');
@@ -77,7 +89,7 @@ export function basculer() {
 function prolonger() {
   if (etat.repeter || etat.pos < etat.file.length - 1) return;
   const style = titres[courant()].style, dejaLus = new Set(etat.file.slice(-12).map(e => e.i));
-  const reste = melange(TOUS.filter(i => !dejaLus.has(i)));
+  const reste = melange(TOUS.filter(i => !dejaLus.has(i) && jouable(i)));
   etat.file.push(...[...reste.filter(i => titres[i].style === style), ...reste.filter(i => titres[i].style !== style)].slice(0, 10).map(i => entree(i, 'proche')));
 }
 export function suite(sens, auto = false) {
@@ -90,13 +102,21 @@ export function suite(sens, auto = false) {
     etat.file = ordre.map(i => entree(i));
     p = 0;
   }
-  etat.pos = p < 0 ? etat.file.length - 1 : p;
+  if (p < 0) p = etat.file.length - 1;
+  // Sans réseau, on passe les titres qui ne sont pas sur l'appareil
+  if (!reseau()) {
+    let n = etat.file.length;
+    while (n-- && !jouable(etat.file[p].i)) p = (p + (sens < 0 ? -1 : 1) + etat.file.length) % etat.file.length;
+    if (!jouable(etat.file[p].i)) { audio.pause(); dire('absent'); return; }
+  }
+  etat.pos = p;
   charger({ sens });
 }
 export function allerA(u) {
   const p = etat.file.findIndex(e => e.u === u);
   if (p < 0) return;
   if (p === etat.pos) { basculer(); return; }
+  if (!jouable(etat.file[p].i)) { dire('absent'); return; }
   const sens = Math.sign(p - etat.pos);
   etat.pos = p;
   charger({ sens });

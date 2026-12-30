@@ -1,12 +1,13 @@
 // Assemble le site : navigation entre pages, bibliothèque, barre de lecture, panneau de droite, raccourcis.
 import { $, el, icone, changerIcone, memoire, minutes, borne, calme, mobile, tactile, quand, combien } from './base.js';
 import { titres, parId, genre, genres, liste, image, TOUS, ARTISTE } from './donnees.js';
-import { audio, etat, courant, joue, duree, basculer, suite, allerA, avancer, aSuivre, retirerFile, viderFile, deplacerFile, changerAlea, changerRepeter, changerVolume, changerMuet, nomContexte, lienContexte, reprendre } from './lecteur.js';
+import { recharger, audio, etat, courant, joue, duree, basculer, suite, allerA, avancer, aSuivre, retirerFile, viderFile, deplacerFile, changerAlea, changerRepeter, changerVolume, changerMuet, nomContexte, lienContexte, reprendre } from './lecteur.js';
 import { reveiller } from './pouls.js';
 import { animer, voyager, visible, remplacerTexte, flip, annoncer, recenser, POSE } from './mouvement.js';
 import { pochette, peindre, peindreCoeurs, basculerAime, boutonCoeur, menuDe, menuOuvert, fermerMenu, partager, barreLigne, eq, lien } from './composants.js';
 import { construire, creerBiblio, nouvellePlaylist } from './pages.js';
 import { aParoles } from './paroles.js';
+import { reseau, jouable } from './horsligne.js';
 import { ouvrirPlein, fermerPlein, pleinOuvert } from './plein.js';
 
 /* ───────── Navigation : chaque page garde sa position, et la pochette fait le lien entre les deux ───────── */
@@ -335,7 +336,13 @@ quand('lecture', () => {
   document.title = titreOnglet();
 });
 quand('attente', () => document.body.classList.toggle('charge', etat.attente && !audio.paused));
-quand('panne', () => annoncer('Lecture impossible, vérifie ta connexion', { nom: 'Réessayer', faire: () => { const t = audio.currentTime; audio.load(); audio.currentTime = t; audio.play().catch(() => {}); } }));
+const sansReseau = () => document.documentElement.classList.toggle('hors-ligne', !reseau());
+quand('gardes', () => { biblio.suivre(); page?.suivre?.(); });
+quand('reseau', () => { sansReseau(); if (reseau() && audio.error && courant() >= 0) recharger(); });
+quand('absent', () => annoncer('Titre non téléchargé'));
+quand('coffre-plein', () => annoncer('Plus assez de place sur cet appareil'));
+sansReseau();
+quand('panne', () => (!jouable(courant()) ? !audio.paused && annoncer('Titre non téléchargé') : annoncer('Lecture impossible, vérifie ta connexion', { nom: 'Réessayer', faire: () => { const t = audio.currentTime; audio.load(); audio.currentTime = t; audio.play().catch(() => {}); } })));
 for (const b of document.querySelectorAll('[data-lecture]')) b.onclick = basculer;
 for (const b of document.querySelectorAll('[data-va]')) b.onclick = () => { const s = +b.dataset.va; suite(s); animer(b.querySelector('svg'), [{ transform: 'none' }, { transform: `translateX(${s * 5}px)` }, { transform: 'none' }], { duration: 320 }); };
 for (const id of ['barre-coeur', 'mini-coeur', 'plein-coeur']) $(id).onclick = () => { if (courant() >= 0) basculerAime(courant(), $(id)); };
@@ -448,5 +455,5 @@ await new Promise(r => setTimeout(r, calme.matches ? 0 : Math.max(0, 620 - perfo
 document.body.classList.add('pret');
 chauffe.remove();
 setTimeout(() => $('demarrage').remove(), 400);
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js');
 export { combien };

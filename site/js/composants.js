@@ -2,6 +2,7 @@
 import { $, el, icone, minutes, combien, borne, calme, mobile, quand, memoire } from './base.js';
 import { titres, image, genre, ARTISTE, estAime, aimer, liste, playlists, creerPlaylist, ajouterA, changerPlaylist, supprimerPlaylist } from './donnees.js';
 import { audio, etat, courant, joue, duree, lancer, jouerDans, basculerListe, ajouterFile, avancer } from './lecteur.js';
+import { possible, jouable, choisi, suivi, garder, oublier, poids, listeQuiGarde } from './horsligne.js';
 import { chaqueImage, reveiller, son } from './pouls.js';
 import { animer, annoncer, eclater, flip, recenser, POSE } from './mouvement.js';
 
@@ -43,6 +44,45 @@ export function basculerAime(i, b) {
   annoncer(oui ? 'Ajouté aux titres aimés' : 'Retiré des titres aimés');
 }
 
+/* ───────── Téléchargement, pour écouter hors ligne ───────── */
+const mega = is => `${Math.max(1, Math.round(poids(is) / 1e6))} Mo`;
+export function basculerGarde(o) {
+  if (!choisi(o)) { garder(o); return; }
+  if (estTitre(o)) {
+    const l = listeQuiGarde(o);
+    if (l) { annoncer(`Téléchargé avec ${l.nom}`, { nom: 'Ouvrir', faire: () => vaVers(lien(l)) }); return; }
+    oublier(o); annoncer('Téléchargement supprimé'); return;
+  }
+  const is = liste(o.id)?.titres || [];
+  fenetre('Supprimer le téléchargement ?', el('p', { textContent: `${o.nom}, ${mega(is)}` }), f => [
+    el('button.texte', { textContent: 'Annuler', onclick: f }),
+    el('button.primaire', { textContent: 'Supprimer', onclick: () => { f(); oublier(o); annoncer('Téléchargement supprimé'); } })]);
+}
+export function boutonGarder(o) {
+  if (!possible) return null;
+  const b = el('button.rond.garder', { data: { garder: cleVoyage(o) }, onclick: () => basculerGarde(o) }, icone('garder'), icone('garde', 'rempli'), el('i.anneau', { 'aria-hidden': 'true' }));
+  peindreGarde(b, o);
+  return b;
+}
+function peindreGarde(b, o) {
+  const { etat: e, part } = suivi(o), texte = { non: 'Télécharger', attente: 'En attente', cours: 'Annuler le téléchargement', ok: 'Supprimer le téléchargement' }[e];
+  b.dataset.etat = e;
+  b.style.setProperty('--part', part.toFixed(3));
+  b.setAttribute('aria-pressed', e === 'ok');
+  b.setAttribute('aria-label', texte);
+  b.dataset.bulle = texte;
+}
+const objetDe = c => (c.startsWith('titre:') ? titres.findIndex(t => t.id === c.slice(6)) : liste(c.slice(6)));
+/** Marques de téléchargement, et titres grisés quand ils ne sont pas sur l'appareil et qu'il n'y a pas de réseau. */
+export function peindreGardes(racine = document) {
+  if (!possible) return;
+  const etats = new Map(), de = i => { if (!etats.has(i)) etats.set(i, { e: suivi(i).etat, absent: !jouable(i) }); return etats.get(i); };
+  for (const e of racine.querySelectorAll('[data-titre]:not(.jouer)')) { const { e: s, absent } = de(+e.dataset.titre); e.classList.toggle('garde', s === 'ok'); e.classList.toggle('arrive', s === 'cours' || s === 'attente'); e.classList.toggle('absent', absent); }
+  for (const e of racine.querySelectorAll('.biblio-liste [data-source]')) { const l = liste(e.dataset.source), s = l ? suivi(l).etat : 'non'; e.classList.toggle('garde', s === 'ok'); e.classList.toggle('arrive', s === 'cours' || s === 'attente'); }
+  for (const b of racine.querySelectorAll('[data-garder]')) { const o = objetDe(b.dataset.garder); if (o !== null && o !== -1) peindreGarde(b, o); }
+}
+quand('gardes reseau', () => peindreGardes());
+
 /* ───────── Cartes et rayons ───────── */
 /** `source` : la liste jouée quand la carte est un titre. */
 export function carte(o, { source, contexte, sousTitre } = {}) {
@@ -81,7 +121,7 @@ export function piste(i, { n, ordre, contexte, playlist, sansGenre } = {}) {
   vignette.dataset.voyage = `titre:${t.id}`;
   const l = el('li.piste', { data: { titre: i, cle: t.id } },
     el('button.numero', { data: { nom: t.titre }, onclick: e => { e.stopPropagation(); lire(); } }, el('span.n', { textContent: n + 1 }), eq(), el('span.glyphe')),
-    el('span.ident', {}, vignette, el('span.quoi', {}, el('a.nom', { href: lien(i), textContent: t.titre }), el('a.par', { href: '#/artiste', textContent: ARTISTE }))),
+    el('span.ident', {}, vignette, el('span.quoi', {}, el('a.nom', { href: lien(i), textContent: t.titre }), el('a.par', { href: '#/artiste' }, icone('garde', 'marque-garde'), ARTISTE))),
     sansGenre ? el('span.vide-genre') : el('a.genre', { href: `#/liste/${t.style}`, textContent: genre(i) }),
     boutonCoeur(i),
     el('time', { textContent: minutes(t.duree) }),
@@ -128,6 +168,7 @@ export function peindre(racine = document) {
   for (const e of racine.querySelectorAll('[data-titre]')) { const ici = +e.dataset.titre === i; e.classList.toggle('actif', ici); e.classList.toggle('joue', ici && oui); }
   for (const e of racine.querySelectorAll('[data-source]')) { const ici = i >= 0 && e.dataset.source === etat.contexte; e.classList.toggle('actif', ici); e.classList.toggle('joue', ici && oui); }
   for (const e of racine.querySelectorAll('.jouer[data-nom], .numero[data-nom]')) e.setAttribute('aria-label', `${(e.matches('.joue') || e.closest('.piste.joue')) ? 'Mettre en pause' : 'Lire'} ${e.dataset.nom}`);
+  peindreGardes(racine);
   recenser();
 }
 export function peindreCoeurs(racine = document) {
@@ -200,6 +241,7 @@ const verslesPlaylists = i => [
   { icone: 'plus', nom: 'Nouvelle playlist', faire: () => { const id = creerPlaylist([i]); annoncer('Playlist créée', { nom: 'Ouvrir', faire: () => vaVers(`#/liste/${id}`) }); } },
   ...playlists().map(p => ({ icone: 'note', nom: p.nom, faire: () => annoncer(ajouterA(p.id, i) ? `Ajouté à ${p.nom}` : `Déjà dans ${p.nom}`) })),
 ];
+const articleGarder = o => possible && { icone: choisi(o) ? 'garde' : 'garder', nom: choisi(o) ? 'Supprimer le téléchargement' : 'Télécharger', faire: () => basculerGarde(o) };
 export function menuDe(o, ou, { source, contexte, playlist } = {}) {
   const tete = el('div.menu-tete', {}, pochette(o), el('span', {}, el('strong', { textContent: nom(o) }), el('small', { textContent: estTitre(o) ? ARTISTE : combien(o.titres.length) })));
   if (estTitre(o)) {
@@ -209,6 +251,7 @@ export function menuDe(o, ou, { source, contexte, playlist } = {}) {
       playlist && { icone: 'corbeille', nom: 'Retirer de cette playlist', faire: () => changerPlaylist(playlist, p => { p.titres = p.titres.filter(x => x !== titres[o].id); }) },
       { icone: aime ? 'ajoute-plein' : 'ajoute', nom: aime ? 'Retirer des titres aimés' : 'Ajouter aux titres aimés', faire: () => basculerAime(o) },
       { icone: 'file-plus', nom: 'Ajouter à la file d’attente', faire: () => { ajouterFile([o]); annoncer('Ajouté à la file d’attente'); } },
+      articleGarder(o),
       '-',
       { icone: 'disque', nom: 'Voir le titre', faire: () => vaVers(lien(o)) },
       { icone: 'note', nom: `Voir ${genre(o)}`, faire: () => vaVers(`#/liste/${titres[o].style}`) },
@@ -219,6 +262,7 @@ export function menuDe(o, ou, { source, contexte, playlist } = {}) {
   const l = liste(o.id) || o;
   ouvrirMenu(ou, tete, [
     l.titres.length && { icone: 'file-plus', nom: 'Ajouter à la file d’attente', faire: () => { ajouterFile(l.titres); annoncer('Ajouté à la file d’attente'); } },
+    l.titres.length && articleGarder(l),
     l.titres.length && !l.perso && { icone: 'plus', nom: 'Copier dans une playlist', faire: () => { const id = creerPlaylist(l.titres, l.nom); annoncer('Playlist créée', { nom: 'Ouvrir', faire: () => vaVers(`#/liste/${id}`) }); } },
     l.perso && { icone: 'crayon', nom: 'Renommer', faire: () => renommer(l) },
     l.perso && { icone: 'corbeille', nom: 'Supprimer', faire: () => confirmerSuppression(l) },
