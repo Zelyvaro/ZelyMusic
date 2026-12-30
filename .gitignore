@@ -1,0 +1,10 @@
+__pycache__/
+.cache.json
+CLAUDE.md
+# Outils de préparation, gardés sur le PC
+titres.json
+preparer.py
+essayer.py
+*.bat
+pochettes/
+polices/
