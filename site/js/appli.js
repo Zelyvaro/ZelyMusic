@@ -76,7 +76,7 @@ if (appli?.sorte === 'windows') {
   const bouton = (nom, quoi, ...traits) => el('button', { id: 'cadre-' + quoi, 'aria-label': nom, tabindex: -1, onclick: () => envoyer(quoi) }, traits);
   document.body.append(el('div.cadre-win', {}, bouton('Réduire', 'reduire', trait('M0 5.500h10')), bouton('Agrandir', 'taille', trait('M.5.5h9v9h-9z'), trait('M2.500 2.500v-2h7v7h-2M.5 2.500h7v7h-7z')), bouton('Fermer', 'fermer', trait('M0 0l10 10M10 0L0 10'))));
   document.addEventListener('mousedown', e => {
-    if (e.button || !e.target.closest('.tete, .plein-haut') || e.target.closest('a, button, input, label, .champ')) return;
+    if (e.button || !e.target.closest('.tete, .plein-haut, .porte') || e.target.closest('a, button, input, label, .champ, .porte-corps')) return;
     envoyer(e.detail === 2 ? 'taille' : 'deplacer');
   });
   addEventListener('contextmenu', e => { if (!e.target.closest('input, textarea')) e.preventDefault(); });

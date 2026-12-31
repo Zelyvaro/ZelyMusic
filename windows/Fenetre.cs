@@ -23,6 +23,7 @@ sealed class Fenetre : Window
     readonly WebView2 vue = new() { DefaultBackgroundColor = System.Drawing.Color.Black };
     readonly Grid racine = new() { Background = Brushes.Black };
     readonly MiseAJour maj;
+    readonly Connexion connexion;
     readonly JavaScriptSerializer json = new();
     readonly string places = Path.Combine(Programme.Dossier, "fenetre.txt");
     readonly ThumbButtonInfo lire;
@@ -35,7 +36,7 @@ sealed class Fenetre : Window
         Background = Brushes.Black;
         MinWidth = 900; MinHeight = 600; Width = 1280; Height = 800;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        ShowActivated = Programme.Reglage("DISCRET", "") == "";
+        ShowActivated = !Programme.Discret;
         WindowChrome.SetWindowChrome(this, new WindowChrome { CaptionHeight = 0, ResizeBorderThickness = new Thickness(6), GlassFrameThickness = new Thickness(0, 0, 0, 1), UseAeroCaptionButtons = false });
         racine.Children.Add(vue);
         Content = racine;
@@ -54,6 +55,7 @@ sealed class Fenetre : Window
         TaskbarItemInfo.ThumbButtonInfos.Add(Bouton("Suivant", Icone("M11,2 H13 V14 H11 Z M2,2 L10,8 L2,14 Z"), "suivant"));
 
         maj = new MiseAJour(this);
+        connexion = new Connexion(this);
         StateChanged += (_, _) => Bords();
         SourceInitialized += (_, _) =>
         {
@@ -64,7 +66,7 @@ sealed class Fenetre : Window
             Bords();
         };
         Loaded += (_, _) => Ouvrir();
-        Closing += (_, _) => Retenir();
+        Closing += (_, _) => { Retenir(); connexion.Fermer(); };
     }
 
     static ImageSource Icone(string trace)
@@ -149,6 +151,7 @@ sealed class Fenetre : Window
             case "recharger": vue.CoreWebView2.Navigate(Programme.Site); break;
             case "pret" when chezNous: Dire(new { quoi = "fenetre", agrandie = WindowState == WindowState.Maximized }); maj.PageOuverte(); break;
             case "installer" when chezNous: maj.Installer(); break;
+            case "connexion" when chezNous: connexion.Ouvrir(d["etat"] as string); break;
             case "lecture" when chezNous:
                 var joue = d["joue"] is true;
                 Title = joue ? $"{d["titre"]} • {d["par"]}" : "ZelyMusic";

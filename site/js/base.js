@@ -7,6 +7,7 @@ export const mobile = matchMedia('(max-width: 819px)');
 export const memoire = {
   lire(k, d) { try { return JSON.parse(localStorage.getItem('zelymusic.' + k)) ?? d; } catch { return d; } },
   ecrire(k, v) { try { localStorage.setItem('zelymusic.' + k, JSON.stringify(v)); } catch { /* stockage refusé */ } },
+  oublier(k) { try { localStorage.removeItem('zelymusic.' + k); } catch { /* stockage refusé */ } },
 };
 
 const oreilles = new Map();

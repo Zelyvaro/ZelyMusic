@@ -14,6 +14,7 @@ static class Programme
 
     public static readonly string Dossier = Reglage("DATA", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ZelyMusic"));
     public static readonly string Site = Reglage("URL", "https://zelyvaro.github.io/ZelyMusic/");
+    public static readonly bool Discret = Reglage("DISCRET", "") != "";
     public static readonly string Version = Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
 
     [STAThread]

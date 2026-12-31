@@ -26,3 +26,5 @@ signing/
 *.jks
 *.keystore
 !android/gradlew.bat
+# Règles Firebase complètes (elles contiennent celles des autres sites)
+FIREBASE-*.txt

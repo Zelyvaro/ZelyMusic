@@ -1,7 +1,7 @@
 // Garde l'interface disponible hors connexion et sert les titres téléchargés ; l'écoute normale passe toujours par le réseau.
-const CACHE = 'zelymusic-5', COFFRE = 'zelymusic-titres'; // le coffre est géré par js/horsligne.js, une mise à jour n'y touche jamais
+const CACHE = 'zelymusic-6', COFFRE = 'zelymusic-titres'; // le coffre est géré par js/horsligne.js, une mise à jour n'y touche jamais
 const COQUILLE = ['./', 'style.css', 'catalogue.json', 'manifest.webmanifest', 'fonts/Figtree.woff2', 'icone-192.png',
-  ...['app', 'appli', 'base', 'composants', 'donnees', 'horsligne', 'lecteur', 'mouvement', 'pages', 'paroles', 'plein', 'pouls', 'scene'].map(n => `js/${n}.js`)];
+  ...['app', 'appli', 'base', 'composants', 'donnees', 'horsligne', 'lecteur', 'mouvement', 'pages', 'paroles', 'plein', 'pouls', 'scene', 'compte', 'porte', 'stats', 'firebase/app', 'firebase/auth', 'firebase/firestore'].map(n => `js/${n}.js`)];
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(COQUILLE.map(u => new Request(u, { cache: 'reload' })))));
@@ -25,7 +25,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   const garde = u.pathname.split('/hors-ligne/')[1];
   if (garde) { e.respondWith(titreGarde(e.request, garde)); return; }
-  if (u.pathname.includes('/audio/')) return;
+  if (u.pathname.includes('/audio/') || u.pathname.endsWith('/connexion.html')) return;
   // Le code est toujours revalidé : jamais un module neuf avec un module ancien
   const page = e.request.mode === 'navigate', code = page || /\.(js|css|json|webmanifest)$/.test(u.pathname);
   e.respondWith(fetch(e.request, code ? { cache: 'no-cache' } : {}).then(r => {

@@ -5,8 +5,12 @@ import { etat, basculerListe, jouerDans, changerAlea, lancer } from './lecteur.j
 import { possible, listesGardees, titresGardes } from './horsligne.js';
 import { flip } from './mouvement.js';
 import { creerParoles } from './paroles.js';
-import { pochette, carte, rayon, piste, tableau, boutonJouer, boutonCoeur, boutonGarder, menuDe, ouvrirMenu, renommer, partager, cleVoyage, lien, nom, eq, peindre, peindreCoeurs, barreOnde, compact, choisirAffichage } from './composants.js';
+import { pochette, carte, rayon, piste, tableau, boutonJouer, boutonCoeur, boutonGarder, menuDe, ouvrirMenu, renommer, partager, cleVoyage, lien, nom, eq, peindre, peindreCoeurs, barreOnde, compact, choisirAffichage, aimesPar } from './composants.js';
 import { appli, LIENS, proposee, boutonInstaller } from './appli.js';
+
+import { insigne } from './porte.js';
+import { estAdmin } from './compte.js';
+import { pageStats } from './stats.js';
 
 const VIOLET = '#3d2a86';
 const pied = () => el('footer.pied', {}, el('a', { href: 'https://zelyvaro.github.io/ZelyHub/', textContent: 'ZelyHub' }),
@@ -17,7 +21,7 @@ const portrait = () => el('span.pochette.portrait', {}, icone('logo'));
 const infos = (...l) => el('p.infos', {}, ...l.filter(Boolean).flatMap((x, k) => (k ? [el('i.point', { 'aria-hidden': 'true', textContent: '•' }), x] : [x])));
 const auteur = () => el('span', { style: { display: 'flex', alignItems: 'center' } }, portrait(), el('a', { href: '#/artiste', textContent: ARTISTE }));
 const total = l => `${combien(l.length)}${l.length ? `, ${dureeLongue(l.reduce((a, i) => a + titres[i].duree, 0))}` : ''}`;
-const pageTitreTel = (texte, avecLogo = true) => el('h1.page-titre', {}, avecLogo ? el('a.logo-page', { href: '#/artiste', 'aria-label': ARTISTE }, icone('logo')) : null, texte);
+const pageTitreTel = (texte, avecLogo = true) => el('h1.page-titre', {}, avecLogo ? insigne() : null, texte);
 
 /** Grand titre : 96 px, réduit jusqu'à tenir dans la place. */
 function grandTitre(texte, props = {}) {
@@ -59,7 +63,7 @@ function actions(o, { source, contexte }) {
 function filtres(noms, choisir, { tel } = {}) {
   let actif = noms[0];
   const b = noms.map(n => el('button.puce', { textContent: n, 'aria-pressed': String(n === actif), onclick: () => { actif = n; for (const x of b) x.setAttribute('aria-pressed', x.textContent === actif); choisir(actif); } }));
-  return { noeud: el('div.filtres', { role: 'group', 'aria-label': 'Filtrer' }, tel ? el('a.logo-page', { href: '#/artiste', 'aria-label': ARTISTE }, icone('logo')) : null, b), get actif() { return actif; } };
+  return { noeud: el('div.filtres', { role: 'group', 'aria-label': 'Filtrer' }, tel ? insigne() : null, b), get actif() { return actif; } };
 }
 
 /* ───────── Accueil ───────── */
@@ -80,8 +84,9 @@ function accueil() {
     r.oncontextmenu = e => { e.preventDefault(); menuDe(l, e); };
     return r;
   }));
+  const communaute = () => { const l = liste('communaute'); return l.titres.length ? rayon('Les plus aimés par la communauté', l.titres.slice(0, 12), { href: lien(l), options: i => ({ ...deListe(l)(), sousTitre: aimesPar(i) }) }) : null; };
   const contenus = {
-    Tout: () => [grille(), rayon('Genres', genres), recents.length > 2 ? rayon('Écoutés récemment', recents, { options: () => ({ source: recents, contexte: 'recents' }) }) : null, ...parGenre.map(g => rayon(g.nom, g.titres, { href: lien(g), options: deListe(g) }))],
+    Tout: () => [grille(), communaute(), rayon('Genres', genres), recents.length > 2 ? rayon('Écoutés récemment', recents, { options: () => ({ source: recents, contexte: 'recents' }) }) : null, ...parGenre.map(g => rayon(g.nom, g.titres, { href: lien(g), options: deListe(g) }))],
     Genres: () => genres.filter(g => g.titres.length).map(g => rayon(g.nom, g.titres, { href: lien(g), options: deListe(g) })),
     Titres: () => [tableau(TOUS, { contexte: 'collection' }).noeud],
   };
@@ -89,7 +94,7 @@ function accueil() {
   const f = filtres(Object.keys(contenus), poser, { tel: true });
   poser('Tout');
   if (proposee === 'android') f.noeud.append(boutonInstaller('.installer-tel'));
-  return { titre: 'ZelyMusic', nom: 'Accueil', teinte: VIOLET, classe: 'accueil', noeuds: [f.noeud, zone, pied()] };
+  return { titre: 'ZelyMusic', nom: 'Accueil', teinte: VIOLET, classe: 'accueil', noeuds: [f.noeud, zone, pied()], rafraichir(quoi) { if (quoi === 'communaute' && f.actif === 'Tout') { const y = zone.closest('.vue')?.scrollTop || 0; poser('Tout'); zone.closest('.vue')?.scrollTo(0, y); } } };
 }
 
 /* ───────── Recherche ───────── */
@@ -147,9 +152,9 @@ function pageListe(id) {
   const zone = el('div.zone-liste');
   let t;
   const corps = () => {
-    t = tableau(l.titres, { contexte: l.id, playlist: l.perso ? l.id : undefined, sansGenre: l.type === 'Genre' });
+    t = tableau(l.titres, { contexte: l.id, playlist: l.perso ? l.id : undefined, sansGenre: l.type === 'Genre', aimes: l.communaute });
     const conseils = l.perso ? melange(TOUS.filter(i => !l.titres.includes(i))).slice(0, 6) : [];
-    return [l.titres.length ? t.noeud : l.type === 'Genre' ? el('p.rien', { textContent: 'Aucun titre' }) : null,
+    return [l.titres.length ? t.noeud : l.type === 'Genre' || l.communaute ? el('p.rien', { textContent: 'Aucun titre' }) : null,
       conseils.length ? el('section.conseils', {}, el('h2', { textContent: 'Recommandés' }), el('ol.pistes.sans-numero', {}, conseils.map((i, n) => {
         const r = piste(i, { n, ordre: () => conseils, contexte: `titre:${titres[i].id}`, sansGenre: true });
         r.querySelector('.plus').replaceWith(el('button.ajouter', { textContent: 'Ajouter', 'aria-label': `Ajouter ${titres[i].titre}`, onclick: e => { e.stopPropagation(); ajouterA(l.id, i); } }));
@@ -167,7 +172,7 @@ function pageListe(id) {
     titre: l.nom, nom: l.nom, teinte: l.couleur, classe: 'liste', pochette: e.pochette, noeuds: [e.noeud, a, zone, pied()],
     jouer: () => basculerListe(t.ordre(), l.id), source: l.titres.length ? l.id : null,
     rafraichir(quoi) {
-      if (quoi === 'aimes' ? id !== 'aimes' : !l.perso) return;
+      if (quoi === 'aimes' ? id !== 'aimes' : quoi === 'communaute' ? !l.communaute : !l.perso) return;
       l = liste(id);
       if (!l) return;
       flip(zone, () => zone.replaceChildren(...corps()));
@@ -232,7 +237,7 @@ export function creerBiblio() {
   const loupe = el('label.biblio-champ', {}, icone('chercher'), champ);
   const ordre = el('button.biblio-tri', { onclick: () => { const c = (n, v) => ({ icone: tri === v ? 'ok' : 'tri', nom: n, choisi: tri === v, faire: () => { tri = v; memoire.ecrire('tri', v); remplir(true); } }); ouvrirMenu(ordre, null, [c('Récents', 'recents'), c('Alphabétique', 'alpha')]); } }, el('span'), icone('tri'));
   function objets() {
-    const base = [liste('aimes'), ...playlists(), ...selections, ...genres];
+    const tous = liste('communaute'), base = [liste('aimes'), ...playlists(), ...(tous.titres.length ? [tous] : []), ...selections, ...genres];
     let r = filtre === 'Titres' ? TOUS : filtre === 'Genres' ? genres : filtre === 'Playlists' ? base.filter(x => x.type !== 'Genre') : filtre === 'Téléchargés' ? [...listesGardees(), ...titresGardes()] : base;
     if (cherche.trim()) { const c = chercher(cherche); r = r.filter(x => (typeof x === 'number' ? c.titres.includes(x) : c.listes.some(y => y.id === x.id) || (x.id === 'aimes' && 'titres aimes'.includes(cherche.trim().toLowerCase())))); }
     const haut = x => (x.id === 'aimes' ? 0 : 1);
@@ -287,6 +292,6 @@ function pageParoles() {
 export function construire(chemin) {
   const [, page, ...reste] = chemin.split('/');
   const arg = decodeURIComponent(reste.join('/'));
-  return (page === 'recherche' ? recherche(arg) : page === 'liste' ? pageListe(arg) : page === 'titre' ? pageTitre(arg) : page === 'paroles' ? pageParoles() : page === 'artiste' ? artiste() : page === 'bibliotheque' ? bibliotheque() : null) || accueil();
+  return (page === 'recherche' ? recherche(arg) : page === 'liste' ? pageListe(arg) : page === 'titre' ? pageTitre(arg) : page === 'paroles' ? pageParoles() : page === 'artiste' ? artiste() : page === 'bibliotheque' ? bibliotheque() : page === 'stats' && estAdmin() ? pageStats() : null) || accueil();
 }
 export { carte };

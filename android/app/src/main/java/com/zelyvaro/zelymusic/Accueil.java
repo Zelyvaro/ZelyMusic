@@ -36,6 +36,8 @@ public class Accueil extends Activity {
     private MiseAJour maj;
     private volatile String marges = "{\"haut\":0,\"bas\":0}";
     private volatile boolean chezNous;
+    private String connexion; // rendue par le navigateur, gardée jusqu'à ce que la page soit prête
+    private boolean pagePrete;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -47,6 +49,7 @@ public class Accueil extends Activity {
         else getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         if (Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
         maj = new MiseAJour(this);
+        lireConnexion(getIntent());
         monter();
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::reculer);
     }
@@ -102,6 +105,7 @@ public class Accueil extends Activity {
 
     private void charger() {
         chezNous = true;
+        pagePrete = false;
         vue.loadUrl(site);
     }
 
@@ -142,6 +146,40 @@ public class Accueil extends Activity {
         runOnUiThread(() -> { if (vue != null && chezNous) vue.evaluateJavascript("dispatchEvent(new CustomEvent('appli',{detail:" + json + "}))", null); });
     }
 
+    /** Google refuse les fenêtres intégrées : la connexion se fait dans le navigateur du téléphone, sur site/connexion.html. */
+    private void connecter(String etat) {
+        if (!etat.matches("[a-f0-9]{32}")) return;
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(site + "connexion.html?app=android&etat=" + etat)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            dire("{\"quoi\":\"connexion-ratee\"}");
+        }
+    }
+
+    private void lireConnexion(Intent i) {
+        Uri u = i == null ? null : i.getData();
+        if (u == null || !"zelymusic".equals(u.getScheme()) || !"connexion".equals(u.getHost())) return;
+        i.setData(null);
+        String etat = u.getQueryParameter("etat"), jeton = u.getQueryParameter("jeton");
+        if (etat == null || jeton == null || jeton.length() > 8000) return;
+        try {
+            connexion = new JSONObject().put("quoi", "connexion").put("etat", etat).put("jeton", jeton).toString();
+        } catch (JSONException e) { /* impossible avec des textes */ }
+    }
+
+    private void rendreConnexion() {
+        if (connexion == null || !pagePrete) return;
+        dire(connexion);
+        connexion = null;
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        lireConnexion(i);
+        rendreConnexion();
+    }
+
     static void commander(String quoi) {
         if (ici != null) ici.dire("{\"quoi\":\"" + quoi + "\"}");
     }
@@ -170,7 +208,8 @@ public class Accueil extends Activity {
                 try {
                     JSONObject o = new JSONObject(texte);
                     switch (o.getString("quoi")) {
-                        case "pret": maj.pageOuverte(); break;
+                        case "pret": pagePrete = true; maj.pageOuverte(); rendreConnexion(); break;
+                        case "connexion": connecter(o.getString("etat")); break;
                         case "installer": maj.installer(); break;
                         case "recharger": charger(); break;
                         case "quitter": moveTaskToBack(true); break;

@@ -10,6 +10,8 @@ import { aParoles } from './paroles.js';
 import { reseau, jouable } from './horsligne.js';
 import { ouvrirPlein, fermerPlein, pleinOuvert } from './plein.js';
 import { envoyer } from './appli.js';
+import { demarrer, porteFermee } from './compte.js';
+import { ouvrirPorte, porteOuverte, poserInsignes } from './porte.js';
 
 /* ───────── Navigation : chaque page garde sa position, et la pochette fait le lien entre les deux ───────── */
 const vues = $('vues'), haut = $('haut'), champ = $('recherche');
@@ -399,10 +401,12 @@ $('plein-partager').onclick = () => partager(courant());
 /* ───────── Mises à jour de la bibliothèque et des pages ───────── */
 quand('playlists', () => { biblio.remplir(true); page?.rafraichir?.('playlists'); if (page?.nom && page.source) $('haut-nom').lastChild.textContent = liste(page.source)?.nom || page.nom; });
 quand('aimes', () => { biblio.remplir(true); page?.rafraichir?.('aimes'); });
+quand('communaute', () => { biblio.remplir(); page?.rafraichir?.('communaute'); });
 
 /* ───────── Clavier ───────── */
 const chercherIci = () => { if (mobile.matches && nomPage(chemin()) !== 'recherche') aller('#/recherche'); champ.focus(); champ.select(); };
 addEventListener('keydown', e => {
+  if (porteOuverte()) return;
   if (e.key === 'Escape') { if (menuOuvert()) fermerMenu(); else if (mode && flottant()) panneau(null, false); else if (pleinOuvert()) fermerPlein(); return; }
   if (e.target.closest?.('dialog')) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (pleinOuvert()) fermerPlein(); chercherIci(); return; }
@@ -431,7 +435,8 @@ addEventListener('keydown', e => {
 // Bouton retour du téléphone, dans l'application : ferme ce qui est ouvert, puis revient en arrière, puis rend la main
 quand('retour', () => {
   const d = document.querySelector('dialog[open]');
-  if (d) d.dispatchEvent(new Event('cancel', { cancelable: true })) && d.close();
+  if (porteOuverte()) envoyer('quitter');
+  else if (d) d.dispatchEvent(new Event('cancel', { cancelable: true })) && d.close();
   else if (menuOuvert()) fermerMenu();
   else if (mode && flottant()) panneau(null, false);
   else if (pleinOuvert()) fermerPlein();
@@ -453,7 +458,10 @@ biblio.remplir();
 adapter();
 addEventListener('resize', adapter);
 peindreModes(); peindreVolume();
+poserInsignes();
 afficher();
+if (porteFermee()) ouvrirPorte();
+demarrer();
 if (!reprendre()) onde.peindre();
 // Pendant le logo, la carte graphique prépare les effets des pages : la première ouverture ne saccade pas
 const chauffe = el('div.chauffe', { 'aria-hidden': 'true' }, el('div.vue.p-liste', {}, el('div.vue-fond'), el('div.entete', {}, el('div.entete-image', {}, pochette(0, true)), el('div.jouer.grand', {}, el('span.disque'), el('span.glyphe')))),

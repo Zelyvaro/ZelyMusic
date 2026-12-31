@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<title>Connexion, ZelyMusic</title>
+<link rel="icon" href="icone-192.png" type="image/png">
+<style>
+@font-face{font-family:Figtree;font-weight:300 900;src:url(fonts/Figtree.woff2) format("woff2")}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#000;color:#fff;font:400 16px/1.4 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{width:min(360px,100%);text-align:center}
+img{width:72px;height:72px;border-radius:16px}
+h1{margin:24px 0 32px;font-size:32px;line-height:36px;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+button,a{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:52px;border:0;border-radius:99px;background:#fff;color:#000;font:700 16px Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:transform .15s}
+button:hover,a:hover{transform:scale(1.03)}
+a{background:#9b7bff}
+svg{width:20px;height:20px}
+p{margin:16px 0 0;min-height:22px;color:#b3b3b3}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+  <img src="icone-192.png" alt="">
+  <h1 id="titre">Connexion à ZelyMusic</h1>
+  <button id="google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z"/><path fill="#34A853" d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7C7.96 41.07 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.69 28.18C11.25 26.86 11 25.45 11 24s.25-2.86.69-4.18v-5.7H4.34C2.85 17.09 2 20.45 2 24c0 3.55.85 6.91 2.34 9.88l7.35-5.7z"/><path fill="#EA4335" d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31C34.91 4.18 29.93 2 24 2 15.4 2 7.96 6.93 4.34 14.12l7.35 5.7c1.73-5.2 6.58-9.07 12.31-9.07z"/></svg>Continuer avec Google</button>
+  <a id="retour" hidden>Ouvrir ZelyMusic</a>
+  <p id="message" role="status"></p>
+</main>
+<script src="js/firebase/app.js"></script>
+<script src="js/firebase/auth.js"></script>
+<script>
+// Ouverte par les applications Windows et Android : la connexion se fait ici, puis le jeton leur est rendu.
+(function () {
+  var q = new URLSearchParams(location.search), app = q.get('app'), etat = q.get('etat') || '', port = +q.get('port'), $ = function (i) { return document.getElementById(i); };
+  var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (!/^[a-f0-9]{32}$/.test(etat) || !(app === 'android' || (app === 'windows' && port > 1023 && port < 65536))) { $('google').hidden = true; $('message').textContent = 'Ouvre cette page depuis l’application ZelyMusic.'; return; }
+  var auth = firebase.initializeApp({ apiKey: 'AIzaSyD39GIbGoaZepVfNB1Qj33VLus_x-hR5Jg', authDomain: 'budget-master-pro-27c23.firebaseapp.com', projectId: 'budget-master-pro-27c23', appId: '1:625395489880:web:14d8a071d7573d93dafe2d' }, 'zelymusic-porte').auth();
+  if (local) auth.useEmulator('http://127.0.0.1:9099', { disableWarnings: true });
+  auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(function () {});
+  function rendre(r) {
+    var jeton = r && r.credential && r.credential.idToken;
+    if (!jeton) return rater();
+    var suite = 'etat=' + etat + '&jeton=' + encodeURIComponent(jeton);
+    var url = app === 'windows' ? 'http://127.0.0.1:' + port + '/retour?' + suite : 'intent://connexion?' + suite + '#Intent;scheme=zelymusic;package=com.primesyntax.zelymusic;end';
+    $('google').hidden = true;
+    $('titre').textContent = 'Connecté';
+    if (app === 'android') { $('retour').href = url; $('retour').hidden = false; }
+    auth.signOut().catch(function () {});
+    location.replace(url);
+  }
+  function rater(e) { if (e && /closed-by-user|cancelled-popup/.test(e.code)) return; $('message').textContent = 'La connexion a échoué, réessaie.'; }
+  auth.getRedirectResult().then(function (r) { if (r && r.credential) rendre(r); }).catch(rater);
+  $('google').onclick = function () {
+    var g = new firebase.auth.GoogleAuthProvider();
+    g.setCustomParameters({ prompt: 'select_account' });
+    $('message').textContent = '';
+    auth.signInWithPopup(g).then(rendre).catch(function (e) { if (/popup-blocked|not-supported/.test(e.code)) auth.signInWithRedirect(g); else rater(e); });
+  };
+})();
+</script>
+</body>
+</html>

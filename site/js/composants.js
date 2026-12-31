@@ -1,6 +1,6 @@
 // Briques de l'interface : pochettes, cartes, rangées de titres, menus, fenêtres, barre de progression en onde.
 import { $, el, icone, minutes, combien, borne, calme, mobile, quand, memoire } from './base.js';
-import { titres, image, genre, ARTISTE, estAime, aimer, liste, playlists, creerPlaylist, ajouterA, changerPlaylist, supprimerPlaylist } from './donnees.js';
+import { titres, image, genre, ARTISTE, estAime, aimer, liste, nombreAimes, playlists, creerPlaylist, ajouterA, changerPlaylist, supprimerPlaylist } from './donnees.js';
 import { audio, etat, courant, joue, duree, lancer, jouerDans, basculerListe, ajouterFile, avancer } from './lecteur.js';
 import { possible, jouable, choisi, suivi, garder, oublier, poids, listeQuiGarde } from './horsligne.js';
 import { chaqueImage, reveiller, son } from './pouls.js';
@@ -115,14 +115,15 @@ export function rayon(titre, objets, { href, options } = {}) {
 }
 
 /* ───────── Rangées de titres ───────── */
-export function piste(i, { n, ordre, contexte, playlist, sansGenre } = {}) {
+export const aimesPar = i => `${nombreAimes(i)} j’aime`;
+export function piste(i, { n, ordre, contexte, playlist, sansGenre, aimes } = {}) {
   const t = titres[i], lire = () => jouerDans(ordre(), i, contexte);
   const vignette = pochette(i);
   vignette.dataset.voyage = `titre:${t.id}`;
   const l = el('li.piste', { data: { titre: i, cle: t.id } },
     el('button.numero', { data: { nom: t.titre }, onclick: e => { e.stopPropagation(); lire(); } }, el('span.n', { textContent: n + 1 }), eq(), el('span.glyphe')),
-    el('span.ident', {}, vignette, el('span.quoi', {}, el('a.nom', { href: lien(i), textContent: t.titre }), el('a.par', { href: '#/artiste' }, icone('garde', 'marque-garde'), ARTISTE))),
-    sansGenre ? el('span.vide-genre') : el('a.genre', { href: `#/liste/${t.style}`, textContent: genre(i) }),
+    el('span.ident', {}, vignette, el('span.quoi', {}, el('a.nom', { href: lien(i), textContent: t.titre }), el('a.par', { href: '#/artiste' }, icone('garde', 'marque-garde'), ARTISTE, aimes ? el('span.par-aimes', { textContent: ` • ${aimesPar(i)}` }) : null))),
+    aimes ? el('span.genre', { textContent: nombreAimes(i) }) : sansGenre ? el('span.vide-genre') : el('a.genre', { href: `#/liste/${t.style}`, textContent: genre(i) }),
     boutonCoeur(i),
     el('time', { textContent: minutes(t.duree) }),
     el('button.rond.plus', { 'aria-label': `Options de ${t.titre}`, 'data-bulle': 'Options', onclick: e => { e.stopPropagation(); menuDe(i, e.currentTarget, { source: ordre(), contexte, playlist }); } }, icone('points')));
@@ -140,10 +141,10 @@ export function piste(i, { n, ordre, contexte, playlist, sansGenre } = {}) {
 export const compact = () => memoire.lire('compact', false);
 export function choisirAffichage(v) { memoire.ecrire('compact', v); for (const t of document.querySelectorAll('.tableau')) t.classList.toggle('compact', v); }
 /** Liste complète avec tri par colonne. */
-export function tableau(is, { contexte, playlist, entete = true, sansGenre } = {}) {
+export function tableau(is, { contexte, playlist, entete = true, sansGenre, aimes } = {}) {
   let tri = null, sens = 1, ordre = [...is];
   const lignes = el('ol.pistes');
-  const poser = () => lignes.replaceChildren(...ordre.map((i, n) => piste(i, { n, ordre: () => ordre, contexte, playlist, sansGenre })));
+  const poser = () => lignes.replaceChildren(...ordre.map((i, n) => piste(i, { n, ordre: () => ordre, contexte, playlist, sansGenre, aimes })));
   const cles = { titre: i => titres[i].titre, genre: i => genre(i) || '', duree: i => titres[i].duree };
   const trier = k => {
     if (tri !== k) { tri = k; sens = 1; } else if (sens > 0) sens = -1; else { tri = null; sens = 1; }
@@ -157,7 +158,7 @@ export function tableau(is, { contexte, playlist, entete = true, sansGenre } = {
     for (const b of tete.querySelectorAll('button')) { const ici = b.dataset.k === tri; b.classList.toggle('tri', ici); b.classList.toggle('inverse', ici && sens < 0); }
   };
   const col = (k, texte) => el(`button.col-${k}`, { data: { k }, 'aria-label': `Trier par ${texte.toLowerCase()}`, onclick: () => trier(k) }, k === 'duree' ? icone('horloge') : texte, icone('fleche-haut', 'sens'));
-  const tete = el('div.pistes-tete', {}, el('span', { textContent: '#' }), col('titre', 'Titre'), sansGenre ? el('span') : col('genre', 'Genre'), el('span'), col('duree', 'Durée'), el('span'));
+  const tete = el('div.pistes-tete', {}, el('span', { textContent: '#' }), col('titre', 'Titre'), sansGenre ? el('span') : aimes ? el('span', { textContent: 'J’aime' }) : col('genre', 'Genre'), el('span'), col('duree', 'Durée'), el('span'));
   poser();
   return { noeud: el('div', { class: 'tableau' + (sansGenre ? ' sans-genre' : '') + (compact() ? ' compact' : '') }, entete ? tete : null, lignes), lignes, ordre: () => ordre };
 }
@@ -271,7 +272,7 @@ export function menuDe(o, ou, { source, contexte, playlist } = {}) {
 }
 
 /* ───────── Fenêtres ───────── */
-function fenetre(titre, corps, boutons) {
+export function fenetre(titre, corps, boutons) {
   const d = el('dialog.fenetre', { 'aria-label': titre }, el('h2', { textContent: titre }), corps, el('div.fenetre-bas', {}, boutons(() => fermer())));
   const fermer = () => animer(d, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.96)' }], { duration: 140, fill: 'forwards' }).fini.then(() => { d.close(); d.remove(); });
   d.addEventListener('cancel', e => { e.preventDefault(); fermer(); });
