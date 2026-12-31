@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ZelyMusic</title>
+<style>
+html,body{height:100%;margin:0;background:#000;color:#fff;font:400 15px/1.4 Figtree,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none}
+body{display:grid;place-items:center;place-content:center;gap:24px;text-align:center}
+svg{width:72px;height:72px;fill:#9b7bff}
+h1{margin:0;font-size:24px;font-weight:700}
+button{height:48px;padding:0 32px;border:0;border-radius:99px;background:#fff;color:#000;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer}
+div{position:fixed;top:0;right:0;display:none}
+.pc div{display:flex}
+div button{width:44px;height:36px;padding:0;border-radius:0;background:none;color:#b3b3b3;font-size:14px;font-weight:400}
+div button:hover{background:#e81123;color:#fff}
+</style></head><body>
+<svg viewBox="0 0 28 28" aria-hidden="true"><defs><clipPath id="b"><path d="M0 0h2.9v28H0zM4.2 0h2.9v28H4.2zM8.4 0h2.9v28H8.400zM12.6 0h2.900v28h-2.900zM16.800 0h2.900v28h-2.900zM21 0h2.900v28H21zM25.200 0H28v28h-2.800z"/></clipPath></defs><path clip-path="url(#b)" d="M1 2h26v7.500L12.500 19H27v7H1v-7.500L15.500 9H1z"/></svg>
+<h1>Pas de connexion</h1>
+<button onclick="dire('recharger')">Réessayer</button>
+<div><button aria-label="Fermer" onclick="dire('fermer')">✕</button></div>
+<script>
+const web=window.chrome&&chrome.webview,dire=q=>web?web.postMessage({quoi:q}):ZelyAndroid.recevoir(JSON.stringify({quoi:q}));
+if(web){document.documentElement.className='pc';onmousedown=e=>{if(!e.target.closest('button'))dire('deplacer')}}
+addEventListener('online',()=>dire('recharger'));
+</script></body></html>

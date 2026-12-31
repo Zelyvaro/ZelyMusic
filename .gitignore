@@ -12,3 +12,17 @@ pochettes/
 textes/
 musiques/
 polices/
+# Applications : fichiers fabriqués
+bin/
+obj/
+dist/
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+# Clé de signature Android : JAMAIS dans le dépôt
+signing/
+*.jks
+*.keystore
+!android/gradlew.bat

@@ -6,9 +6,12 @@ import { possible, listesGardees, titresGardes } from './horsligne.js';
 import { flip } from './mouvement.js';
 import { creerParoles } from './paroles.js';
 import { pochette, carte, rayon, piste, tableau, boutonJouer, boutonCoeur, boutonGarder, menuDe, ouvrirMenu, renommer, partager, cleVoyage, lien, nom, eq, peindre, peindreCoeurs, barreOnde, compact, choisirAffichage } from './composants.js';
+import { appli, LIENS, proposee, boutonInstaller } from './appli.js';
 
 const VIOLET = '#3d2a86';
-const pied = () => el('footer.pied', {}, el('a', { href: 'https://zelyvaro.github.io/ZelyHub/', textContent: 'ZelyHub' }), el('span', { textContent: `Musiques de ${ARTISTE}, créées avec Suno` }));
+const pied = () => el('footer.pied', {}, el('a', { href: 'https://zelyvaro.github.io/ZelyHub/', textContent: 'ZelyHub' }),
+  appli ? el('span', { textContent: 'Version ' + appli.version }) : [el('a', { href: LIENS.windows, textContent: 'Application Windows' }), el('a', { href: LIENS.android, textContent: 'Application Android' })],
+  el('span', { textContent: `Musiques de ${ARTISTE}, créées avec Suno` }));
 const portrait = () => el('span.pochette.portrait', {}, icone('logo'));
 /** Suite d'informations séparées par des points, comme sous un titre de playlist. */
 const infos = (...l) => el('p.infos', {}, ...l.filter(Boolean).flatMap((x, k) => (k ? [el('i.point', { 'aria-hidden': 'true', textContent: '•' }), x] : [x])));
@@ -85,6 +88,7 @@ function accueil() {
   const poser = n => { zone.replaceChildren(...contenus[n]().filter(Boolean)); zone.dataset.filtre = n; zone.closest('.vue')?.scrollTo(0, 0); peindre(zone); peindreCoeurs(zone); };
   const f = filtres(Object.keys(contenus), poser, { tel: true });
   poser('Tout');
+  if (proposee === 'android') f.noeud.append(boutonInstaller('.installer-tel'));
   return { titre: 'ZelyMusic', nom: 'Accueil', teinte: VIOLET, classe: 'accueil', noeuds: [f.noeud, zone, pied()] };
 }
 

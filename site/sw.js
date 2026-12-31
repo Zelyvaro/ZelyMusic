@@ -1,7 +1,7 @@
 // Garde l'interface disponible hors connexion et sert les titres téléchargés ; l'écoute normale passe toujours par le réseau.
-const CACHE = 'zelymusic-4', COFFRE = 'zelymusic-titres'; // le coffre est géré par js/horsligne.js, une mise à jour n'y touche jamais
+const CACHE = 'zelymusic-5', COFFRE = 'zelymusic-titres'; // le coffre est géré par js/horsligne.js, une mise à jour n'y touche jamais
 const COQUILLE = ['./', 'style.css', 'catalogue.json', 'manifest.webmanifest', 'fonts/Figtree.woff2', 'icone-192.png',
-  ...['app', 'base', 'composants', 'donnees', 'horsligne', 'lecteur', 'mouvement', 'pages', 'paroles', 'plein', 'pouls', 'scene'].map(n => `js/${n}.js`)];
+  ...['app', 'appli', 'base', 'composants', 'donnees', 'horsligne', 'lecteur', 'mouvement', 'pages', 'paroles', 'plein', 'pouls', 'scene'].map(n => `js/${n}.js`)];
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(COQUILLE.map(u => new Request(u, { cache: 'reload' })))));

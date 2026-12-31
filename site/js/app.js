@@ -9,6 +9,7 @@ import { construire, creerBiblio, nouvellePlaylist } from './pages.js';
 import { aParoles } from './paroles.js';
 import { reseau, jouable } from './horsligne.js';
 import { ouvrirPlein, fermerPlein, pleinOuvert } from './plein.js';
+import { envoyer } from './appli.js';
 
 /* ───────── Navigation : chaque page garde sa position, et la pochette fait le lien entre les deux ───────── */
 const vues = $('vues'), haut = $('haut'), champ = $('recherche');
@@ -425,6 +426,17 @@ addEventListener('keydown', e => {
   if (!f || (curseur && e.key.startsWith('Arrow')) || (e.key === ' ' && e.target.closest?.('button, a, [role=menuitem]'))) return;
   e.preventDefault();
   f();
+});
+
+// Bouton retour du téléphone, dans l'application : ferme ce qui est ouvert, puis revient en arrière, puis rend la main
+quand('retour', () => {
+  const d = document.querySelector('dialog[open]');
+  if (d) d.dispatchEvent(new Event('cancel', { cancelable: true })) && d.close();
+  else if (menuOuvert()) fermerMenu();
+  else if (mode && flottant()) panneau(null, false);
+  else if (pleinOuvert()) fermerPlein();
+  else if (rang > 0) history.back();
+  else envoyer('quitter');
 });
 
 /* ───────── Départ ───────── */
